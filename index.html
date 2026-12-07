@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kagebozhu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --white: #fff;
+    --muted: rgba(255,255,255,.43);
+    --glass: rgba(255,255,255,.055);
+    --border: rgba(255,255,255,.13);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #050505;
+    color: white;
+    font-family: Inter, sans-serif;
+}
+
+#universe {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* LOGIN */
+
+.login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1),
+                visibility .8s;
+}
+
+.login-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+    pointer-events: none;
+}
+
+.login-card {
+    width: min(410px, 100%);
+    padding: 42px 38px 35px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 25px;
+    background: linear-gradient(145deg,
+        rgba(255,255,255,.095),
+        rgba(255,255,255,.025) 65%,
+        rgba(255,255,255,.045));
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+    box-shadow: 0 30px 100px rgba(0,0,0,.5),
+                inset 0 1px 0 rgba(255,255,255,.1);
+    animation: cardIn 1.1s cubic-bezier(.16,1,.3,1) both;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg,
+        rgba(255,255,255,.09), transparent 35%,
+        transparent 75%, rgba(255,255,255,.035));
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(.96); filter: blur(8px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 37px;
+}
+
+.brand h1 {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: .24em;
+    padding-left: .24em;
+}
+
+.brand p {
+    margin-top: 12px;
+    font-size: 9px;
+    letter-spacing: .34em;
+    color: rgba(255,255,255,.38);
+    text-transform: uppercase;
+}
+
+.login-title {
+    text-align: center;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.04em;
+}
+
+.login-description {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 11px;
+}
+
+.spotify-button {
+    width: 100%;
+    height: 54px;
+    margin-top: 30px;
+    border: 0;
+    border-radius: 12px;
+    background: white;
+    color: #080808;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 11px;
+    transition: .3s;
+}
+
+.spotify-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(255,255,255,.13);
+    background: #f0f0f0;
+}
+
+.spotify-button:disabled {
+    opacity: .55;
+    cursor: wait;
+    transform: none;
+}
+
+.spotify-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.login-error {
+    display: none;
+    margin-top: 16px;
+    text-align: center;
+    color: #ff9999;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.login-error.visible { display: block; }
+
+.login-footer {
+    border-top: 1px solid rgba(255,255,255,.08);
+    margin-top: 30px;
+    padding-top: 19px;
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255,255,255,.25);
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+/* MAIN SCREEN */
+
+.main-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.97);
+    transition: opacity 1s ease, transform 1.1s cubic-bezier(.16,1,.3,1),
+                visibility 1s;
+}
+
+.main-screen.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+.main-logo {
+    text-align: center;
+}
+
+.main-logo h1 {
+    font-weight: 300;
+    font-size: clamp(35px, 6vw, 65px);
+    letter-spacing: .23em;
+    padding-left: .23em;
+}
+
+.main-logo p {
+    color: rgba(255,255,255,.35);
+    font-size: 9px;
+    letter-spacing: .45em;
+    margin-top: 17px;
+}
+
+/* PROFILE AVATAR */
+
+.profile-button {
+    position: fixed;
+    top: 30px;
+    right: 35px;
+    z-index: 10;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 50%;
+    background: #171717;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-12px) scale(.8);
+    transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1),
+                border-color .3s, box-shadow .3s;
+    pointer-events: none;
+}
+
+.profile-button.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition-delay: .35s;
+}
+
+.profile-button:hover {
+    border-color: white;
+    box-shadow: 0 0 25px rgba(255,255,255,.15);
+    transform: scale(1.08);
+}
+
+.profile-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    color: white;
+    background: linear-gradient(145deg,#444,#111);
+}
+
+/* ACCOUNT GLASS */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    background: rgba(0,0,0,0);
+    backdrop-filter: blur(0);
+    transition: opacity .5s, visibility .5s,
+                background .5s, backdrop-filter .5s;
+}
+
+.overlay.active {
+    opacity: 1;
+    visibility: visible;
+    background: rgba(0,0,0,.52);
+    backdrop-filter: blur(12px);
+}
+
+.account-card {
+    width: min(420px, 100%);
+    padding: 34px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 25px;
+    background: linear-gradient(145deg,
+        rgba(255,255,255,.11),
+        rgba(255,255,255,.025));
+    backdrop-filter: blur(35px);
+    box-shadow: 0 30px 100px rgba(0,0,0,.6),
+                inset 0 1px 0 rgba(255,255,255,.12);
+    opacity: 0;
+    transform: translateY(30px) scale(.92);
+    filter: blur(7px);
+    transition: opacity .6s, transform .7s cubic-bezier(.16,1,.3,1),
+                filter .6s;
+}
+
+.overlay.active .account-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition-delay: .08s;
+}
+
+.close-button {
+    position: absolute;
+    top: 22px;
+    right: 23px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.04);
+    color: rgba(255,255,255,.65);
+    font-size: 20px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.close-button:hover {
+    color: white;
+    background: rgba(255,255,255,.13);
+    transform: rotate(90deg);
+}
+
+.panel-label {
+    color: rgba(255,255,255,.4);
+    font-size: 9px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+}
+
+.account-profile {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.account-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 19px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.2);
+    background: #222;
+}
+
+.account-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.account-avatar .avatar-fallback {
+    border-radius: inherit;
+    font-size: 22px;
+}
+
+.account-name {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.account-subtitle {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.account-id {
+    margin-top: 22px;
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+}
+
+.account-id span {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: .2em;
+}
+
+.account-id strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: .1em;
+}
+
+.logout-button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 11px;
+    color: rgba(255,255,255,.8);
+    background: rgba(255,255,255,.04);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.logout-button:hover {
+    background: rgba(255,255,255,.12);
+    color: white;
+}
+
+@media(max-width: 500px) {
+    .login-card { padding: 35px 25px 27px; }
+    .profile-button { top: 20px; right: 20px; }
+    .account-card { padding: 27px 23px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+<body>
+
+<canvas id="universe"></canvas>
+
+<!-- LOGIN: NO MOON, NO AVATAR -->
+<section class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <div class="brand">
+            <h1>KAGEBOZHU</h1>
+            <p>Music beyond boundaries</p>
+        </div>
+
+        <h2 class="login-title">Enter your universe</h2>
+        <p class="login-description">
+            Your music. Your identity.<br>
+            One space beyond boundaries.
+        </p>
+
+        <button class="spotify-button" id="loginButton">
+            <svg class="spotify-icon" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.49 17.31a.75.75 0 0 1-1.03.25c-2.83-1.73-6.39-2.12-10.58-1.16a.75.75 0 1 1-.33-1.46c4.59-1.05 8.52-.6 11.7 1.34a.75.75 0 0 1 .24 1.03zm1.47-3.28a.94.94 0 0 1-1.29.31c-3.24-1.99-8.17-2.57-12-1.4a.94.94 0 1 1-.54-1.8c4.37-1.33 9.8-.69 13.52 1.6a.94.94 0 0 1 .31 1.29zm.13-3.41C15.2 8.27 8.7 8.05 4.93 9.2a1.12 1.12 0 1 1-.65-2.15c4.33-1.31 11.53-1.06 16.07 1.64a1.12 1.12 0 0 1-1.26 1.93z"/>
+            </svg>
+            Continue with Spotify
+        </button>
+
+        <p class="login-error" id="loginError"></p>
+
+        <div class="login-footer">
+            <span>KAGEBOZHU</span>
+            <span>WELCOME · 001</span>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN: APPEARS AFTER LOGIN -->
+<main class="main-screen" id="mainScreen">
+    <div class="main-logo">
+        <h1>KAGEBOZHU</h1>
+        <p>Music beyond boundaries</p>
+    </div>
+</main>
+
+<!-- AVATAR: ONLY AFTER LOGIN -->
+<button class="profile-button" id="profileButton"
+        aria-label="Открыть аккаунт" aria-expanded="false">
+    <span class="avatar-fallback">?</span>
+</button>
+
+<!-- ACCOUNT MODAL -->
+<div class="overlay" id="overlay">
+    <section class="account-card" role="dialog"
+             aria-modal="true" aria-label="Аккаунт">
+        <button class="close-button" id="closeButton">×</button>
+
+        <div class="panel-label">Personal space</div>
+
+        <div class="account-profile">
+            <div class="account-avatar" id="accountAvatar">
+                <div class="avatar-fallback">?</div>
+            </div>
+            <div>
+                <h2 class="account-name" id="accountName">User</h2>
+                <p class="account-subtitle">Connected with Spotify</p>
+            </div>
+        </div>
+
+        <div class="account-id">
+            <span>SPOTIFY USER ID</span>
+            <strong id="spotifyId">—</strong>
+        </div>
+
+        <button class="logout-button" id="logoutButton">
+            Sign out
+        </button>
+    </section>
+</div>
+
+<script>
+/* PARTICLE BACKGROUND */
+
+const canvas = document.getElementById('universe');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+let particles = [];
+
+function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = Math.min(105, Math.floor(width * height / 8500));
+    particles = Array.from({length: count}, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - .5) * .28,
+        vy: (Math.random() - .5) * .28,
+        r: Math.random() * 1.1 + .35,
+        alpha: Math.random() * .45 + .15
+    }));
+}
+
+function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+
+        for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < 125) {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle = `rgba(255,255,255,${(1-distance/125)*.14})`;
+                ctx.lineWidth = .6;
+                ctx.stroke();
+            }
+        }
+
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${a.alpha})`;
+        ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', resize);
+resize();
+animate();
+
+/* SPOTIFY AUTHORIZATION — PKCE */
+
+const CLIENT_ID = 'b39bc37b300e48c1821587bac7132cef';
+const REDIRECT_URI = window.location.origin + window.location.pathname;
+const SCOPES = 'user-read-private user-read-email';
+
+const loginScreen = document.getElementById('loginScreen');
+const mainScreen = document.getElementById('mainScreen');
+const profileButton = document.getElementById('profileButton');
+const overlay = document.getElementById('overlay');
+const loginButton = document.getElementById('loginButton');
+const loginError = document.getElementById('loginError');
+
+function randomString(length) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    const values = crypto.getRandomValues(new Uint8Array(length));
+    return Array.from(values, x => chars[x % chars.length]).join('');
+}
+
+async function sha256(plain) {
+    const data = new TextEncoder().encode(plain);
+    return await crypto.subtle.digest('SHA-256', data);
+}
+
+function base64url(buffer) {
+    return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+}
+
+async function startSpotifyLogin() {
+    try {
+        loginButton.disabled = true;
+        loginButton.textContent = 'Connecting...';
+        loginError.classList.remove('visible');
+
+        const verifier = randomString(64);
+        const challenge = base64url(await sha256(verifier));
+
+        sessionStorage.setItem('spotify_verifier', verifier);
+
+        const params = new URLSearchParams({
+            client_id: CLIENT_ID,
+            response_type: 'code',
+            redirect_uri: REDIRECT_URI,
+            code_challenge_method: 'S256',
+            code_challenge: challenge,
+            scope: SCOPES
+        });
+
+        window.location.href =
+            'https://accounts.spotify.com/authorize?' + params.toString();
+
+    } catch (error) {
+        showError('Не удалось начать авторизацию. Проверь подключение.');
+        loginButton.disabled = false;
+        loginButton.textContent = 'Continue with Spotify';
+    }
+}
+
+async function handleSpotifyCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+
+    if (error) {
+        showError('Вход через Spotify был отменён.');
+        cleanUrl();
+        return;
+    }
+
+    if (!code) return;
+
+    const verifier = sessionStorage.getItem('spotify_verifier');
+
+    if (!verifier) {
+        showError('Сессия авторизации потеряна. Попробуй ещё раз.');
+        cleanUrl();
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = 'Loading profile...';
+
+    try {
+        const response = await fetch('https://accounts.spotify.com/api/token', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams({
+                client_id: CLIENT_ID,
+                grant_type: 'authorization_code',
+                code,
+                redirect_uri: REDIRECT_URI,
+                code_verifier: verifier
+            })
+        });
+
+        const tokens = await response.json();
+
+        if (!response.ok || !tokens.access_token) {
+            throw new Error(tokens.error_description || 'Token exchange failed');
+        }
+
+        sessionStorage.setItem('spotify_access_token', tokens.access_token);
+        if (tokens.refresh_token) {
+            sessionStorage.setItem('spotify_refresh_token', tokens.refresh_token);
+        }
+
+        sessionStorage.removeItem('spotify_verifier');
+        cleanUrl();
+
+        await loadSpotifyProfile(tokens.access_token);
+
+    } catch (error) {
+        showError('Не удалось войти: ' + error.message);
+        loginButton.disabled = false;
+        loginButton.textContent = 'Continue with Spotify';
+        cleanUrl();
+    }
+}
+
+async function loadSpotifyProfile(token) {
+    const response = await fetch('https://api.spotify.com/v1/me', {
+        headers: {Authorization: 'Bearer ' + token}
+    });
+
+    if (!response.ok) {
+        throw new Error('Не удалось получить профиль Spotify.');
+    }
+
+    const user = await response.json();
+
+    sessionStorage.setItem('spotify_profile', JSON.stringify(user));
+    enterSite(user);
+}
+
+function enterSite(user) {
+    const name = user.display_name || 'Spotify User';
+    const avatar = user.images?.[0]?.url || '';
+    const id = user.id || '—';
+
+    document.getElementById('accountName').textContent = name;
+    document.getElementById('spotifyId').textContent = id;
+
+    const avatarHTML = avatar
+        ? `<img src="${avatar}" alt="Spotify avatar">`
+        : `<div class="avatar-fallback">${escapeHTML(name.charAt(0).toUpperCase())}</div>`;
+
+    document.getElementById('accountAvatar').innerHTML = avatarHTML;
+    profileButton.innerHTML = avatar
+        ? `<img src="${avatar}" alt="Аватар пользователя">`
+        : `<span class="avatar-fallback">${escapeHTML(name.charAt(0).toUpperCase())}</span>`;
+
+    loginScreen.classList.add('hidden');
+
+    setTimeout(() => {
+        mainScreen.classList.add('visible');
+        profileButton.classList.add('visible');
+    }, 350);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#39;'
+    })[char]);
+}
+
+function showError(message) {
+    loginError.textContent = message;
+    loginError.classList.add('visible');
+}
+
+function cleanUrl() {
+    history.replaceState({}, document.title, REDIRECT_URI);
+}
+
+/* ACCOUNT PANEL */
+
+function openAccount() {
+    overlay.classList.add('active');
+    profileButton.setAttribute('aria-expanded', 'true');
+}
+
+function closeAccount() {
+    overlay.classList.remove('active');
+    profileButton.setAttribute('aria-expanded', 'false');
+}
+
+profileButton.addEventListener('click', () => {
+    overlay.classList.contains('active') ? closeAccount() : openAccount();
+});
+
+document.getElementById('closeButton').addEventListener('click', closeAccount);
+
+overlay.addEventListener('click', event => {
+    if (event.target === overlay) closeAccount();
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAccount();
+});
+
+/* LOGOUT */
+
+document.getElementById('logoutButton').addEventListener('click', () => {
+    sessionStorage.removeItem('spotify_access_token');
+    sessionStorage.removeItem('spotify_refresh_token');
+    sessionStorage.removeItem('spotify_profile');
+    closeAccount();
+
+    profileButton.classList.remove('visible');
+    mainScreen.classList.remove('visible');
+
+    setTimeout(() => {
+        loginScreen.classList.remove('hidden');
+        loginButton.disabled = false;
+        loginButton.textContent = 'Continue with Spotify';
+    }, 300);
+});
+
+/* START */
+
+loginButton.addEventListener('click', startSpotifyLogin);
+
+(async function init() {
+    await handleSpotifyCallback();
+
+    if (sessionStorage.getItem('spotify_access_token')) {
+        try {
+            const profile = JSON.parse(
+                sessionStorage.getItem('spotify_profile') || 'null'
+            );
+
+            if (profile) {
+                enterSite(profile);
+            } else {
+                await loadSpotifyProfile(
+                    sessionStorage.getItem('spotify_access_token')
+                );
+            }
+        } catch (error) {
+            sessionStorage.removeItem('spotify_access_token');
+        }
+    }
+})();
+</script>
+</body>
+</html>

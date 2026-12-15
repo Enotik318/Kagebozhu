@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>MUSIC · Kagebozhu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --white:#fff;
+  --muted:rgba(255,255,255,.48);
+  --soft:rgba(255,255,255,.34);
+  --line:rgba(255,255,255,.13);
+  --glass:rgba(255,255,255,.055);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;background:#050505;color:#fff;
+  font-family:Inter,system-ui,sans-serif;overflow-x:hidden;
+}
+#universe{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page{position:relative;z-index:1;width:min(920px,calc(100% - 36px));margin:0 auto;padding:42px 0 80px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:48px}
+.brand{font-size:12px;letter-spacing:.25em;color:rgba(255,255,255,.72);text-decoration:none}
+.back{
+  color:var(--muted);font-size:11px;text-decoration:none;
+  border:1px solid var(--line);padding:10px 14px;border-radius:9px;
+  background:rgba(255,255,255,.03);transition:.25s;
+}
+.back:hover{border-color:rgba(255,255,255,.35);color:#fff}
+
+.eyebrow{font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.38);text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,54px);font-weight:300;letter-spacing:.08em;margin:14px 0 12px}
+.lead{max-width:620px;color:var(--muted);font-size:13px;line-height:1.85}
+
+.panel{
+  margin-top:30px;padding:26px;
+  border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);
+  box-shadow:0 25px 90px rgba(0,0,0,.35);
+}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{
+  border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:rgba(255,255,255,.62);border-radius:9px;padding:11px 14px;
+  font:10px Inter;cursor:pointer;transition:.2s;
+}
+.tab.active{background:#f3f3f3;color:#080808;border-color:#f3f3f3}
+.tab:hover:not(.active){border-color:rgba(255,255,255,.3)}
+
+label.field{display:block;color:rgba(255,255,255,.55);font-size:10px;margin:0 0 10px;letter-spacing:.06em}
+.input{
+  width:100%;height:50px;border:1px solid var(--line);border-radius:10px;
+  background:rgba(0,0,0,.28);padding:0 14px;color:#fff;outline:none;font:12px Inter;
+}
+.input:focus{border-color:rgba(255,255,255,.45)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  border-radius:10px;padding:13px 17px;font:600 10px Inter;cursor:pointer;transition:.25s;
+}
+.btn.primary{background:#f3f3f3;color:#080808;border:0}
+.btn.primary:hover{background:#fff;transform:translateY(-1px)}
+.btn.secondary{background:rgba(255,255,255,.04);color:#fff;border:1px solid var(--line)}
+.btn.secondary:hover{border-color:rgba(255,255,255,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.note{font-size:10px;color:rgba(255,255,255,.36);line-height:1.8;margin-top:14px}
+.warn{
+  margin-top:16px;padding:14px 16px;border-radius:12px;
+  border:1px solid rgba(255,180,120,.22);background:rgba(255,160,80,.06);
+  color:rgba(255,220,190,.8);font-size:11px;line-height:1.7;
+}
+.status{min-height:22px;margin-top:16px;font-size:11px;color:rgba(255,255,255,.72);line-height:1.6}
+
+.track{
+  display:none;gap:14px;align-items:center;margin-top:18px;padding:14px;
+  border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.22);
+}
+.track.show{display:flex}
+.cover{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#171717;flex-shrink:0}
+.track-title{font-size:13px;font-weight:500}
+.track-sub{font-size:10px;color:var(--muted);margin-top:5px}
+.track-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.track-actions a,.track-actions button{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:#eee;
+  border-radius:8px;padding:9px 11px;font:9px Inter;text-decoration:none;cursor:pointer;
+}
+.track-actions a:hover,.track-actions button:hover{border-color:#fff;color:#fff}
+
+.recent{display:grid;gap:8px;margin-top:16px}
+.recent-item{
+  display:flex;align-items:center;gap:11px;padding:9px;
+  border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(0,0,0,.15);
+}
+.recent-item img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#111}
+.recent-meta{min-width:0;flex:1}
+.recent-meta strong{display:block;font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-meta small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.recent-item button{
+  border:1px solid var(--line);background:transparent;color:#ddd;
+  border-radius:8px;padding:8px 10px;font-size:9px;cursor:pointer;
+}
+
+.section{margin-top:28px}
+.section h2{font-size:13px;font-weight:500;margin:0 0 12px;letter-spacing:.04em}
+.upload{
+  display:block;border:1px dashed rgba(255,255,255,.22);border-radius:12px;
+  padding:18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7;
+}
+.upload input{display:block;margin:12px auto 0;max-width:100%;font-size:10px;color:#aaa}
+
+.auth-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:18px;padding:12px 14px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.22);
+}
+.auth-bar span{font-size:11px;color:var(--muted)}
+.auth-bar strong{color:#fff;font-weight:500}
+.auth-ok{color:#b8f0c8}
+
+.foot{margin-top:36px;color:rgba(255,255,255,.24);font-size:9px;line-height:1.8;letter-spacing:.04em}
+
+@media(max-width:600px){
+  .page{padding-top:28px}
+  .top{margin-bottom:34px}
+  .panel{padding:18px}
+  .track{flex-wrap:wrap}
+  .track-actions{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<canvas id="universe"></canvas>
+
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html">KAGEBOZHU</a>
+    <a class="back" href="index.html">← На главную</a>
+  </header>
+
+  <div class="eyebrow">МОДУЛЬ 01 · AUDIO LAB</div>
+  <h1>MUSIC LAB</h1>
+  <p class="lead">
+    Смотри метаданные трека Spotify, историю прослушиваний и конвертируй
+    <strong style="color:#ddd;font-weight:500">свои</strong> аудиофайлы в MP3.
+    Официальный API Spotify не отдаёт аудиодорожки для скачивания.
+  </p>
+
+  <div class="auth-bar" id="authBar">
+    <span id="authText">Проверяем сессию Spotify…</span>
+    <a class="back" href="index.html" id="authLink" style="display:none">Войти на главной</a>
+  </div>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" type="button" id="linkTab">По ссылке</button>
+      <button class="tab" type="button" id="recentTab">Недавно прослушанное</button>
+      <button class="tab" type="button" id="convertTab">В MP3</button>
+    </div>
+
+    <div id="linkPanel">
+      <label class="field" for="trackUrl">Ссылка на трек Spotify</label>
+      <input class="input" id="trackUrl" placeholder="https://open.spotify.com/track/..." autocomplete="url">
+      <div class="actions">
+        <button class="btn primary" type="button" id="findButton">НАЙТИ ТРЕК ↗</button>
+        <button class="btn secondary" type="button" id="openSpotifyBtn" disabled>ОТКРЫТЬ В SPOTIFY</button>
+      </div>
+      <p class="note">Поддерживаются ссылки вида open.spotify.com/track/…</p>
+    </div>
+
+    <div id="recentPanel" hidden>
+      <p class="note" style="margin-top:0">Нужен вход Spotify с разрешением <code style="color:#ccc">user-read-recently-played</code>.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="recentButton">ПОКАЗАТЬ НЕДАВНИЕ</button>
+      </div>
+      <div class="recent" id="recentList"></div>
+    </div>
+
+    <div id="convertPanel" hidden>
+      <div class="section" style="margin-top:0">
+        <h2>Свой файл → MP3</h2>
+        <label class="upload">
+          Выбери аудио, которое тебе можно сохранять (свой рекорд, подкаст, купленный трек и т.п.).
+          <input type="file" id="audioFile" accept="audio/*">
+        </label>
+        <div class="actions">
+          <button class="btn primary" type="button" id="convertButton" disabled>КОНВЕРТИРОВАТЬ В MP3 ↓</button>
+        </div>
+        <p class="note">Конвертация идёт локально в браузере (lamejs). Файл никуда не загружается.</p>
+      </div>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="track" id="trackCard">
+      <img class="cover" id="cover" alt="">
+      <div style="min-width:0;flex:1">
+        <div class="track-title" id="trackTitle"></div>
+        <div class="track-sub" id="trackArtist"></div>
+        <div class="track-sub" id="trackAlbum"></div>
+      </div>
+      <div class="track-actions">
+        <a id="spotifyOpen" href="#" target="_blank" rel="noopener">SPOTIFY</a>
+        <button type="button" id="copyLinkBtn">КОПИРОВАТЬ ССЫЛКУ</button>
+      </div>
+    </div>
+
+    <div class="warn">
+      Spotify не отдаёт MP3 треков через API. Скачивание чужой музыки в обход Spotify —
+      нарушение авторских прав. Здесь: карточка трека, история и конвертация <em>твоих</em> файлов.
+    </div>
+  </section>
+
+  <p class="foot">
+    KAGEBOZHU · AUDIO LAB<br>
+    Сессия берётся из входа на главной (sessionStorage).
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+(function(){
+  const canvas=document.getElementById('universe');
+  const ctx=canvas.getContext('2d');
+  let w,h,pts=[];
+  function resize(){
+    w=innerWidth;h=innerHeight;
+    const d=Math.min(devicePixelRatio||1,2);
+    canvas.width=w*d;canvas.height=h*d;
+    ctx.setTransform(d,0,0,d,0,0);
+    pts=Array.from({length:Math.min(90,Math.floor(w*h/10000))},()=>({
+      x:Math.random()*w,y:Math.random()*h,
+      vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,
+      a:Math.random()*.4+.15
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=w;if(p.x>w)p.x=0;
+      if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+      for(let j=i+1;j<pts.length;j++){
+        const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+        if(d<120){
+          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle=`rgba(255,255,255,${(1-d/120)*.12})`;
+          ctx.lineWidth=.6;ctx.stroke();
+        }
+      }
+      ctx.beginPath();ctx.arc(p.x,p.y,1.1,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${p.a})`;ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',resize);resize();draw();
+
+  const $=id=>document.getElementById(id);
+  const status=$('status');
+  let currentTrack=null;
+  let selectedFile=null;
+
+  function say(t){status.textContent=t||'';}
+  function token(){return sessionStorage.getItem('spotify_access_token');}
+
+  function refreshAuth(){
+    const t=token();
+    const profile=(()=>{try{return JSON.parse(sessionStorage.getItem('spotify_profile')||'null')}catch{return null}})();
+    if(t && profile){
+      $('authText').innerHTML='Сессия: <strong class="auth-ok">'+(profile.display_name||profile.id||'Spotify')+'</strong>';
+      $('authLink').style.display='none';
+    } else if(t){
+      $('authText').innerHTML='Сессия Spotify <strong class="auth-ok">активна</strong>';
+      $('authLink').style.display='none';
+    } else {
+      $('authText').textContent='Нет сессии Spotify — сначала войди на главной';
+      $('authLink').style.display='inline-flex';
+    }
+  }
+
+  function parseTrackId(value){
+    try{
+      const u=new URL(value);
+      if(!['open.spotify.com','www.open.spotify.com','spotify.link'].includes(u.hostname)) return null;
+      const m=u.pathname.match(/\/track\/([A-Za-z0-9]+)/);
+      return m?m[1]:null;
+    }catch{return null}
+  }
+
+  function showTrack(track){
+    currentTrack=track;
+    $('cover').src=track.album?.images?.[0]?.url||'';
+    $('trackTitle').textContent=track.name||'Без названия';
+    $('trackArtist').textContent=(track.artists||[]).map(a=>a.name).join(', ');
+    $('trackAlbum').textContent=track.album?.name||'';
+    const url=track.external_urls?.spotify||('https://open.spotify.com/track/'+track.id);
+    $('spotifyOpen').href=url;
+    $('openSpotifyBtn').disabled=false;
+    $('openSpotifyBtn').onclick=()=>window.open(url,'_blank','noopener');
+    $('trackCard').classList.add('show');
+  }
+
+  async function findTrack(raw){
+    const t=token();
+    if(!t){say('Сначала войди через Spotify на главной.');return;}
+    const id=parseTrackId(raw);
+    if(!id){say('Нужна ссылка именно на трек Spotify.');return;}
+    say('Ищем трек…');
+    try{
+      const r=await fetch('https://api.spotify.com/v1/tracks/'+id,{headers:{Authorization:'Bearer '+t}});
+      if(!r.ok) throw new Error(r.status===401?'Сессия истекла — войди заново на главной.':'Spotify не вернул трек.');
+      const data=await r.json();
+      showTrack(data);
+      say('Трек найден. Аудиофайл Spotify API не отдаёт — открой в приложении или конвертируй свой файл во вкладке «В MP3».');
+    }catch(e){say(e.message);}
+  }
+
+  function setTab(name){
+    ['link','recent','convert'].forEach(n=>{
+      $(n+'Tab').classList.toggle('active',n===name);
+      $(n+'Panel').hidden=n!==name;
+    });
+    say('');
+  }
+
+  $('linkTab').onclick=()=>setTab('link');
+  $('recentTab').onclick=()=>setTab('recent');
+  $('convertTab').onclick=()=>setTab('convert');
+
+  $('findButton').onclick=()=>findTrack($('trackUrl').value.trim());
+  $('trackUrl').addEventListener('keydown',e=>{if(e.key==='Enter')findTrack($('trackUrl').value.trim());});
+
+  $('copyLinkBtn').onclick=async()=>{
+    if(!currentTrack)return;
+    const url=currentTrack.external_urls?.spotify||('https://open.spotify.com/track/'+currentTrack.id);
+    try{await navigator.clipboard.writeText(url);say('Ссылка скопирована.');}
+    catch{say(url);}
+  };
+
+  $('recentButton').onclick=async()=>{
+    const t=token();
+    if(!t){say('Сначала войди через Spotify на главной.');return;}
+    say('Загружаем историю…');
+    try{
+      const r=await fetch('https://api.spotify.com/v1/me/player/recently-played?limit=20',{headers:{Authorization:'Bearer '+t}});
+      if(!r.ok) throw new Error(r.status===403?'Нет доступа к истории. Нужен scope user-read-recently-played.':'Не удалось получить историю.');
+      const data=await r.json();
+      const list=$('recentList');
+      list.replaceChildren();
+      (data.items||[]).forEach(item=>{
+        const tr=item.track;
+        const row=document.createElement('div');
+        row.className='recent-item';
+        const img=document.createElement('img');
+        img.src=tr.album?.images?.[0]?.url||'';
+        img.alt='';
+        const meta=document.createElement('div');
+        meta.className='recent-meta';
+        const name=document.createElement('strong');
+        name.textContent=tr.name;
+        const artist=document.createElement('small');
+        artist.textContent=(tr.artists||[]).map(a=>a.name).join(', ');
+        meta.append(name,artist);
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.textContent='ВЫБРАТЬ';
+        btn.onclick=()=>{showTrack(tr);say('Трек из истории выбран.');};
+        row.append(img,meta,btn);
+        list.append(row);
+      });
+      say(data.items?.length?'История загружена.':'История пуста.');
+    }catch(e){say(e.message);}
+  };
+
+  $('audioFile').addEventListener('change',e=>{
+    selectedFile=e.target.files?.[0]||null;
+    $('convertButton').disabled=!selectedFile;
+    say(selectedFile?'Файл: '+selectedFile.name:'');
+  });
+
+  async function convertToMp3(file){
+    if(!window.lamejs?.Mp3Encoder) throw new Error('Кодировщик MP3 не загрузился. Обнови страницу.');
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) throw new Error('Браузер не поддерживает Web Audio.');
+    const ac=new AC();
+    try{
+      const decoded=await ac.decodeAudioData(await file.arrayBuffer());
+      const channels=Math.min(decoded.numberOfChannels,2);
+      const sampleRate=decoded.sampleRate;
+      const encoder=new lamejs.Mp3Encoder(channels,sampleRate,192);
+      const chunk=1152;
+      const parts=[];
+      const left=decoded.getChannelData(0);
+      const right=channels===2?decoded.getChannelData(1):null;
+      const to16=(data,start,end)=>{
+        const out=new Int16Array(end-start);
+        for(let i=start,j=0;i<end;i++,j++){
+          const s=Math.max(-1,Math.min(1,data[i]));
+          out[j]=s<0?s*32768:s*32767;
+        }
+        return out;
+      };
+      for(let off=0;off<left.length;off+=chunk){
+        const end=Math.min(off+chunk,left.length);
+        const l=to16(left,off,end);
+        const encoded=channels===2?encoder.encodeBuffer(l,to16(right,off,end)):encoder.encodeBuffer(l);
+        if(encoded.length) parts.push(new Uint8Array(encoded));
+      }
+      const fin=encoder.flush();
+      if(fin.length) parts.push(new Uint8Array(fin));
+      return new Blob(parts,{type:'audio/mpeg'});
+    }finally{await ac.close();}
+  }
+
+  $('convertButton').onclick=async()=>{
+    if(!selectedFile)return;
+    const btn=$('convertButton');
+    btn.disabled=true;btn.textContent='КОНВЕРТИРУЕМ…';
+    say('Готовим MP3 локально…');
+    try{
+      const blob=await convertToMp3(selectedFile);
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download=selectedFile.name.replace(/\.[^.]+$/,'')+'.mp3';
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      say('MP3 сохранён в загрузки.');
+    }catch(e){say(e.message||'Не удалось конвертировать.');}
+    finally{btn.disabled=!selectedFile;btn.textContent='КОНВЕРТИРОВАТЬ В MP3 ↓';}
+  };
+
+  refreshAuth();
+})();
+</script>
+</body>
+</html>

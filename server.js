@@ -3,12 +3,12 @@ export default {
     async fetch(request, env) {
         const url = new URL(request.url);
 
-        // Проверка работы Worker и наличия Gemini-секрета
+        // Проверка работы Worker и Gemini
         if (url.pathname === "/api/health") {
             return Response.json({
                 status: "online",
                 project: "Kagebozhu",
-                version: "0.2.0",
+                version: "0.3.0",
                 aiConfigured: Boolean(env.GEMINI_API_KEY),
                 message: env.GEMINI_API_KEY
                     ? "Жмых готов к работе"
@@ -16,7 +16,7 @@ export default {
             });
         }
 
-        // Тестовый чат Жмыха
+        // Чат Жмыха
         if (url.pathname === "/api/zhmykh" && request.method === "POST") {
             if (!env.GEMINI_API_KEY) {
                 return Response.json(
@@ -26,6 +26,7 @@ export default {
             }
 
             let body;
+
             try {
                 body = await request.json();
             } catch {
@@ -81,7 +82,8 @@ export default {
                 parts: [{ text: message }]
             });
 
-            const model = "gemini-2.5-flash";
+            // Новая модель Gemini
+            const model = "gemini-3.5-flash-lite";
 
             const endpoint =
                 `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
@@ -100,7 +102,6 @@ export default {
                         },
                         contents,
                         generationConfig: {
-                            temperature: 0.75,
                             maxOutputTokens: 1200
                         }
                     })
@@ -165,7 +166,7 @@ export default {
             );
         }
 
-        // Отдача HTML, CSS, JS и других файлов
+        // Отдача сайта
         return env.ASSETS.fetch(request);
     }
 };

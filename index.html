@@ -452,6 +452,62 @@ body {
   .main-screen .main-logo { margin-bottom:24px; }
 }
 
+/* CENTRAL MODULE CAROUSEL */
+.module-stage {
+    position:relative; width:min(760px,100%); min-height:510px; margin: clamp(22px,5vh,54px) auto 0;
+    display:flex; align-items:center; justify-content:center; isolation:isolate;
+}
+.module-card {
+    position:relative; width:min(590px,calc(100% - 92px)); min-height:420px; padding:36px 34px 30px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    overflow:hidden; border:1px solid rgba(255,255,255,.16); border-radius:30px;
+    background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 58%,rgba(255,255,255,.045));
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 35px 110px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);
+    transition:opacity .35s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .35s ease;
+}
+.module-card::before { content:""; position:absolute; inset:-1px; pointer-events:none; opacity:.7; background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.09),transparent 48%); }
+.module-card.is-leaving { opacity:0; transform:scale(.94); filter:blur(9px); }
+.module-card.is-entering { animation:moduleArrive .8s cubic-bezier(.16,1,.3,1) both; }
+@keyframes moduleArrive { from{opacity:0;transform:scale(.91) translateY(16px);filter:blur(12px)} to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)} }
+.module-index { position:absolute; top:25px; left:28px; color:rgba(255,255,255,.35); font-size:9px; letter-spacing:.24em; }
+.module-state { position:absolute; top:23px; right:27px; color:rgba(255,255,255,.48); font-size:9px; letter-spacing:.18em; }
+.module-art { width:190px; height:190px; position:relative; display:grid; place-items:center; margin:0 auto 18px; }
+.ai-core { position:relative; width:104px; height:104px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff 0%,#cfcfcf 8%,#777 23%,#222 52%,#080808 72%); box-shadow:0 0 28px rgba(255,255,255,.22),0 0 75px rgba(255,255,255,.11),inset -12px -14px 28px #000; animation:coreFloat 5s ease-in-out infinite; }
+.ai-core::before,.ai-core::after { content:""; position:absolute; inset:-24px; border:1px solid rgba(255,255,255,.42); border-radius:50%; transform:rotateX(67deg) rotateZ(-22deg); animation:orbit 9s linear infinite; }
+.ai-core::after { inset:-42px -13px; transform:rotateX(72deg) rotateZ(48deg); opacity:.45; animation-duration:13s; animation-direction:reverse; }
+.core-glint { position:absolute; width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 16px 4px rgba(255,255,255,.65); top:31px; left:67px; }
+@keyframes coreFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+@keyframes orbit { to{transform:rotateX(67deg) rotateZ(338deg)} }
+.module-art.coming-art { border:1px solid rgba(255,255,255,.12); border-radius:50%; width:150px; height:150px; margin-bottom:38px; }
+.coming-art::before,.coming-art::after { content:""; position:absolute; inset:17px; border:1px dashed rgba(255,255,255,.25); border-radius:50%; animation:orbit 18s linear infinite; }
+.coming-art::after { inset:35px; animation-direction:reverse; }
+.coming-symbol { color:rgba(255,255,255,.8); font-size:43px; font-weight:200; }
+.module-card h2 { position:relative; font-size:clamp(25px,4vw,36px); font-weight:400; letter-spacing:-.055em; }
+.module-description { position:relative; max-width:390px; margin-top:12px; color:rgba(255,255,255,.48); font-size:11px; line-height:1.8; }
+.module-open { position:relative; min-width:174px; margin-top:27px; padding:14px 20px; border:1px solid rgba(255,255,255,.82); border-radius:12px; background:#fff; color:#080808; font:600 11px Inter,sans-serif; cursor:pointer; transition:.3s; }
+.module-open:hover { transform:translateY(-3px); box-shadow:0 12px 34px rgba(255,255,255,.16); }
+.module-open:disabled { color:rgba(255,255,255,.48); border-color:rgba(255,255,255,.13); background:rgba(255,255,255,.045); cursor:default; transform:none; box-shadow:none; }
+.module-arrow { position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border:1px solid rgba(255,255,255,.15); border-radius:50%; background:rgba(255,255,255,.045); color:white; font-size:24px; cursor:pointer; transition:.3s; z-index:3; }
+.module-arrow:hover { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.45); box-shadow:0 0 28px rgba(255,255,255,.1); }
+.module-arrow:disabled { opacity:.35; cursor:wait; }
+.module-arrow.prev { left:0; } .module-arrow.next { right:0; }
+.module-pagination { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; }
+.module-dot { width:5px; height:5px; border:0; border-radius:50%; background:rgba(255,255,255,.25); cursor:pointer; transition:.3s; padding:0; }
+.module-dot.active { width:22px; border-radius:5px; background:#fff; }
+.module-counter { position:absolute; bottom:0; right:7px; color:rgba(255,255,255,.3); font-size:9px; letter-spacing:.15em; }
+#moduleParticles { position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; }
+.module-hint { margin-top:22px; color:rgba(255,255,255,.25); font-size:9px; letter-spacing:.17em; text-align:center; }
+@media(max-width:600px) {
+ .module-stage { min-height:470px; margin-top:15px; }
+ .module-card { width:calc(100% - 62px); min-height:390px; padding:30px 17px 24px; border-radius:23px; }
+ .module-art { transform:scale(.85); margin-bottom:8px; }
+ .module-arrow { width:38px; height:38px; font-size:20px; }
+ .module-arrow.prev { left:0; } .module-arrow.next { right:0; }
+ .module-index { left:17px; top:20px; } .module-state { right:17px; top:19px; }
+ .module-counter { display:none; }
+}
+
 
 
 /* ZHMYKH MINI AI TEST */
@@ -540,10 +596,32 @@ body {
             <h1>KAGEBOZHU</h1>
             <p>МИНИ ДОФАМИНОВЫЙ САЙТ</p>
         </div>
-        <button class="zhmykh-launch" id="zhmykhLaunch" type="button">
-            <span class="pulse"></span> Проверка Жмыха
+        <section class="module-stage" id="moduleStage" aria-label="Модули Kagebozhu">
+            <button class="module-arrow prev" id="modulePrev" type="button" aria-label="Предыдущий модуль">‹</button>
+            <article class="module-card" id="moduleCard">
+                <span class="module-index" id="moduleIndex">01 / 03</span>
+                <span class="module-state" id="moduleState">AI ASSISTANT · ONLINE</span>
+                <div class="module-art" id="moduleArt" aria-hidden="true">
+                    <div class="ai-core"><span class="core-glint"></span></div>
+                </div>
+                <h2 id="moduleTitle">Жмых AI</h2>
+                <p class="module-description" id="moduleDescription">Твой музыкальный интеллект. Общайся, задавай вопросы и исследуй музыку.</p>
+                <button class="module-open" id="moduleOpen" type="button">Открыть Жмыха ↗</button>
+            </article>
+            <button class="module-arrow next" id="moduleNext" type="button" aria-label="Следующий модуль">›</button>
+            <canvas id="moduleParticles" aria-hidden="true"></canvas>
+            <div class="module-pagination" id="modulePagination" aria-label="Выбор модуля">
+                <button class="module-dot active" type="button" aria-label="Модуль 1"></button>
+                <button class="module-dot" type="button" aria-label="Модуль 2"></button>
+                <button class="module-dot" type="button" aria-label="Модуль 3"></button>
+            </div>
+            <span class="module-counter" id="moduleCounter">01 — 03</span>
+        </section>
+        <p class="module-hint">ИСПОЛЬЗУЙ СТРЕЛКИ, ЧТОБЫ ПЕРЕКЛЮЧАТЬ МОДУЛИ</p>
+        <button class="zhmykh-launch" id="zhmykhLaunch" type="button" hidden>
+            <span class="pulse"></span> Открыть чат Жмыха
         </button>
-        <section class="zhmykh-panel" id="zhmykhPanel" aria-label="Тест Жмыха">
+        <section class="zhmykh-panel" id="zhmykhPanel" aria-label="Чат Жмыха">
             <div class="zhmykh-head">
                 <div>
                     <div class="zhmykh-name">Жмых · AI</div>
@@ -897,6 +975,127 @@ document.getElementById('logoutButton').addEventListener('click', () => {
     }, 300);
 });
 
+
+/* CENTRAL MODULE CAROUSEL + PARTICLE DISSOLVE */
+const moduleData = [
+    {title:'Жмых AI', description:'Твой музыкальный интеллект. Общайся, задавай вопросы и исследуй музыку.', state:'AI ASSISTANT · ONLINE', button:'Открыть Жмыха ↗', ready:true, art:'core'},
+    {title:'Музыкальные открытия', description:'Новый музыкальный поиск и неожиданные находки. Модуль уже в разработке.', state:'MODULE 02 · COMING SOON', button:'Скоро', ready:false, art:'soon'},
+    {title:'Музыкальная аналитика', description:'Твоя музыкальная статистика, привычки и личная карта звучания. Модуль уже в разработке.', state:'MODULE 03 · COMING SOON', button:'Скоро', ready:false, art:'soon'}
+];
+const moduleCard = document.getElementById('moduleCard');
+const moduleArt = document.getElementById('moduleArt');
+const moduleTitle = document.getElementById('moduleTitle');
+const moduleDescription = document.getElementById('moduleDescription');
+const moduleState = document.getElementById('moduleState');
+const moduleIndex = document.getElementById('moduleIndex');
+const moduleOpen = document.getElementById('moduleOpen');
+const moduleCounter = document.getElementById('moduleCounter');
+const moduleDots = [...document.querySelectorAll('.module-dot')];
+const modulePrev = document.getElementById('modulePrev');
+const moduleNext = document.getElementById('moduleNext');
+const moduleCanvas = document.getElementById('moduleParticles');
+const moduleCtx = moduleCanvas.getContext('2d');
+let activeModule = 0;
+let moduleBusy = false;
+let dissolveFrame = 0;
+
+function renderModule(index, entering=false) {
+    const item = moduleData[index];
+    moduleArt.className = 'module-art' + (item.art === 'soon' ? ' coming-art' : '');
+    moduleArt.innerHTML = item.art === 'core'
+        ? '<div class="ai-core"><span class="core-glint"></span></div>'
+        : '<span class="coming-symbol">✳</span>';
+    moduleTitle.textContent = item.title;
+    moduleDescription.textContent = item.description;
+    moduleState.textContent = item.state;
+    moduleIndex.textContent = String(index+1).padStart(2,'0') + ' / 03';
+    moduleCounter.textContent = String(index+1).padStart(2,'0') + ' — 03';
+    moduleOpen.textContent = item.button;
+    moduleOpen.disabled = !item.ready;
+    moduleDots.forEach((dot,i) => dot.classList.toggle('active', i===index));
+    if (entering) {
+        moduleCard.classList.remove('is-leaving','is-entering');
+        void moduleCard.offsetWidth;
+        moduleCard.classList.add('is-entering');
+        setTimeout(() => moduleCard.classList.remove('is-entering'), 850);
+    }
+}
+
+function resizeModuleCanvas() {
+    const rect = document.getElementById('moduleStage').getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    moduleCanvas.width = Math.round(rect.width*dpr);
+    moduleCanvas.height = Math.round(rect.height*dpr);
+    moduleCanvas.style.width = rect.width+'px';
+    moduleCanvas.style.height = rect.height+'px';
+    moduleCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function burstModuleParticles(done) {
+    cancelAnimationFrame(dissolveFrame);
+    resizeModuleCanvas();
+    const stageRect = document.getElementById('moduleStage').getBoundingClientRect();
+    const cardRect = moduleCard.getBoundingClientRect();
+    const left = cardRect.left-stageRect.left, top = cardRect.top-stageRect.top;
+    const cols = Math.max(25, Math.floor(cardRect.width/7));
+    const rows = Math.max(22, Math.floor(cardRect.height/7));
+    const dots = [];
+    for (let y=0; y<rows; y++) {
+        for (let x=0; x<cols; x++) {
+            if (Math.random() > .76) continue;
+            const px = left + (x+.5)*(cardRect.width/cols);
+            const py = top + (y+.5)*(cardRect.height/rows);
+            const angle = Math.atan2(py-(top+cardRect.height*.48),px-(left+cardRect.width*.5)) + (Math.random()-.5)*1.3;
+            const speed = 25 + Math.random()*150;
+            dots.push({x:px,y:py,vx:Math.cos(angle)*speed+(Math.random()-.5)*45,vy:Math.sin(angle)*speed-20+Math.random()*55,r:.45+Math.random()*1.35,a:.35+Math.random()*.65,tw:Math.random()*Math.PI*2});
+        }
+    }
+    const start = performance.now();
+    const duration = 1750;
+    function frame(now) {
+        const t = Math.min(1,(now-start)/duration);
+        moduleCtx.clearRect(0,0,stageRect.width,stageRect.height);
+        for (const d of dots) {
+            const ease = t*t*(2-t);
+            const x=d.x+d.vx*ease;
+            const y=d.y+d.vy*ease+Math.sin(t*8+d.tw)*7*t;
+            const alpha=d.a*(1-t)*(0.85+Math.sin(d.tw+t*12)*.15);
+            moduleCtx.beginPath(); moduleCtx.arc(x,y,d.r*(1-t*.48),0,Math.PI*2);
+            moduleCtx.fillStyle=`rgba(255,255,255,${Math.max(0,alpha)})`; moduleCtx.fill();
+        }
+        if (t<1) dissolveFrame=requestAnimationFrame(frame);
+        else { moduleCtx.clearRect(0,0,moduleCanvas.width,moduleCanvas.height); done(); }
+    }
+    dissolveFrame=requestAnimationFrame(frame);
+}
+
+function changeModule(nextIndex) {
+    if (moduleBusy || nextIndex===activeModule) return;
+    moduleBusy=true; modulePrev.disabled=true; moduleNext.disabled=true;
+    moduleCard.classList.add('is-leaving');
+    burstModuleParticles(() => {
+        activeModule=(nextIndex+moduleData.length)%moduleData.length;
+        renderModule(activeModule,true);
+        moduleBusy=false; modulePrev.disabled=false; moduleNext.disabled=false;
+    });
+}
+modulePrev.addEventListener('click',()=>changeModule((activeModule-1+moduleData.length)%moduleData.length));
+moduleNext.addEventListener('click',()=>changeModule((activeModule+1)%moduleData.length));
+moduleDots.forEach((dot,i)=>dot.addEventListener('click',()=>changeModule(i)));
+document.addEventListener('keydown',event=>{
+    if (!mainScreen.classList.contains('visible') || overlay.classList.contains('active')) return;
+    if (event.key==='ArrowLeft') changeModule((activeModule-1+moduleData.length)%moduleData.length);
+    if (event.key==='ArrowRight') changeModule((activeModule+1)%moduleData.length);
+});
+moduleOpen.addEventListener('click',()=>{
+    if (!moduleData[activeModule].ready) return;
+    zhmykhPanel.classList.add('open');
+    zhmykhInput.focus();
+    zhmykhPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+window.addEventListener('resize',()=>{ if (!moduleBusy) resizeModuleCanvas(); });
+renderModule(0);
+setTimeout(resizeModuleCanvas,100);
 
 /* ZHMYKH AI TEST CHAT */
 const zhmykhLaunch = document.getElementById('zhmykhLaunch');

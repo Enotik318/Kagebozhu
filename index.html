@@ -618,9 +618,9 @@ body {
 .zhmykh-sidebar-title span { color:rgba(255,255,255,.35); }
 .zhmykh-sidebar-subtitle { margin-top:9px; color:rgba(255,255,255,.4); font-size:8px; letter-spacing:.19em; line-height:1.8; }
 .zhmykh-sidebar-rule { height:1px; margin:37px 0 30px; background:rgba(255,255,255,.15); }
-.zhmykh-side-label { margin-bottom:20px; color:rgba(255,255,255,.32); font-size:8px; letter-spacing:.2em; }
-.zhmykh-capability { display:grid; grid-template-columns:27px 1fr; gap:9px; align-items:start; margin:0 0 19px; color:rgba(255,255,255,.55); font-size:10px; line-height:1.6; }
-.zhmykh-capability b { color:rgba(255,255,255,.28); font-size:8px; font-weight:400; letter-spacing:.08em; }
+.zhmykh-side-label { margin-bottom:25px; color:rgba(255,255,255,.42); font-size:11px; letter-spacing:.2em; }
+.zhmykh-capability { display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start; margin:0 0 22px; color:rgba(255,255,255,.68); font-size:20px; line-height:1.55; }
+.zhmykh-capability b { padding-top:5px; color:rgba(255,255,255,.34); font-size:11px; font-weight:400; letter-spacing:.08em; }
 .zhmykh-sidebar-bottom { display:flex; align-items:center; gap:9px; margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.4); font-size:8px; letter-spacing:.14em; }
 .zhmykh-sidebar-bottom .zhmykh-online-dot { width:5px; height:5px; }
 .zhmykh-version { margin-left:auto; color:rgba(255,255,255,.22); }
@@ -628,11 +628,13 @@ body {
 .zhmykh-welcome { width:min(690px,100%); margin:auto auto 25px; padding-top:34px; transition:opacity .3s,transform .3s; }
 .zhmykh-eyebrow { color:rgba(255,255,255,.38); font-size:8px; letter-spacing:.23em; }
 .zhmykh-welcome h1 { margin-top:23px; font-size:clamp(54px,8vw,92px); line-height:.91; font-weight:300; letter-spacing:-.075em; }
+.zhmykh-welcome .welcome-kicker { margin-top:14px; color:rgba(255,255,255,.34); font-size:9px; letter-spacing:.2em; }
+.zhmykh-preset-heading { margin:34px 0 0; color:rgba(255,255,255,.38); font-size:9px; letter-spacing:.19em; }
 .zhmykh-welcome h1 em { color:rgba(255,255,255,.42); font-style:normal; }
-.zhmykh-welcome>p { max-width:390px; margin-top:20px; color:rgba(255,255,255,.47); font-size:11px; line-height:1.8; }
-.zhmykh-prompts { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:29px; }
-.zhmykh-prompt { min-height:49px; display:flex; align-items:center; gap:13px; padding:11px 14px; text-align:left; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.025); color:rgba(255,255,255,.68); font:10px Inter,sans-serif; cursor:pointer; transition:.25s; }
-.zhmykh-prompt span { color:rgba(255,255,255,.4); font-size:14px; }
+.zhmykh-welcome>p { max-width:560px; margin-top:22px; color:rgba(255,255,255,.58); font-size:14px; line-height:1.9; }
+.zhmykh-prompts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:31px; }
+.zhmykh-prompt { min-height:66px; display:flex; align-items:center; gap:14px; padding:15px 17px; text-align:left; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.025); color:rgba(255,255,255,.78); font:12px/1.5 Inter,sans-serif; cursor:pointer; transition:.25s; }
+.zhmykh-prompt span { flex:0 0 20px; color:rgba(255,255,255,.43); font-size:17px; }
 .zhmykh-prompt:hover { border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.07); color:#fff; }
 .zhmykh-conversation { width:min(760px,100%); margin:0 auto 26px; }
 .zhmykh-messages { min-height:40px; max-height: min(38vh,380px); overflow:auto; display:flex; flex-direction:column; gap:12px; margin-bottom:15px; padding:4px 2px; }
@@ -640,7 +642,7 @@ body {
 .zhmykh-message.bot { align-self:flex-start; border-left:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.045); color:rgba(255,255,255,.83); }
 .zhmykh-message.user { align-self:flex-end; border:1px solid rgba(255,255,255,.17); background:rgba(255,255,255,.085); color:#fff; }
 .zhmykh-compose { display:flex; gap:10px; align-items:flex-end; padding:9px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.035); }
-.zhmykh-input { flex:1; min-width:0; min-height:48px; max-height:150px; resize:vertical; padding:14px 12px; border:0; outline:none; background:transparent; color:#fff; font:11px/1.6 Inter,sans-serif; }
+.zhmykh-input { flex:1; min-width:0; min-height:58px; max-height:180px; resize:vertical; padding:17px 12px; border:0; outline:none; background:transparent; color:#fff; font:13px/1.65 Inter,sans-serif; }
 .zhmykh-input::placeholder { color:rgba(255,255,255,.3); }
 .zhmykh-send { width:43px; height:43px; border:0; background:#f1f1f1; color:#050505; font-size:21px; cursor:pointer; transition:.25s; }
 .zhmykh-send:hover { background:#fff; transform:translateY(-2px); }
@@ -659,6 +661,8 @@ body {
  .zhmykh-workspace { flex:1; padding:0 17px; }
  .zhmykh-welcome { margin:30px auto 20px; padding-top:10px; }
  .zhmykh-welcome h1 { font-size:62px; }
+ .zhmykh-welcome>p { font-size:13px; }
+ .zhmykh-capability { font-size:14px; }
  .zhmykh-prompts { grid-template-columns:1fr; gap:7px; margin-top:20px; }
  .zhmykh-prompt { min-height:43px; }
  .zhmykh-conversation { margin-top:auto; margin-bottom:15px; }
@@ -767,22 +771,26 @@ body {
         </aside>
         <main class="zhmykh-workspace">
             <div class="zhmykh-welcome" id="zhmykhWelcome">
-                <div class="zhmykh-eyebrow">YOUR PERSONAL MUSIC INTELLIGENCE</div>
-                <h1>С чего<br><em>начнём?</em></h1>
-                <p>Спроси о музыке, попроси найти новое звучание или просто начни разговор.</p>
+                <div class="zhmykh-eyebrow">KAGEBOZHU / MUSIC INTELLIGENCE SYSTEM</div>
+                <h1>Музыка.<br><em>На глубине.</em></h1>
+                <div class="welcome-kicker">ПЕРСОНАЛЬНЫЙ МУЗЫКАЛЬНЫЙ ИНТЕЛЛЕКТ</div>
+                <p>Жмых помогает исследовать музыку, анализировать плейлисты, находить новые треки и выстраивать цельное звучание. Выберите задачу или сформулируйте собственный запрос.</p>
+                <div class="zhmykh-preset-heading">БЫСТРЫЙ СТАРТ / ВЫБЕРИТЕ ЗАДАЧУ</div>
                 <div class="zhmykh-prompts">
-                    <button type="button" class="zhmykh-prompt" data-prompt="Подбери мне 5 необычных треков с мощной энергией"> <span>↗</span> Подбери необычные треки</button>
-                    <button type="button" class="zhmykh-prompt" data-prompt="Помоги придумать концепцию нового плейлиста"> <span>↗</span> Придумай концепцию плейлиста</button>
-                    <button type="button" class="zhmykh-prompt" data-prompt="Расскажи, чем интересен звук Travis Scott"> <span>↗</span> Разбери звучание артиста</button>
-                    <button type="button" class="zhmykh-prompt" data-prompt="Посоветуй музыку для нового открытия"> <span>↗</span> Открой для меня что-то новое</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Хочу проанализировать свой плейлист. Вот ссылка: [вставь ссылку Spotify]. Оцени общее звучание, настроение, жанры, динамику и сильные стороны. Если тебе нужна сама последовательность треков, попроси меня прислать список композиций."><span>01</span>Проанализировать мой плейлист</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Подбери песни, которые органично подойдут в мой плейлист. Вот ссылка или список треков: [вставь ссылку или список]. Объясни, почему каждая рекомендация подходит по звучанию, энергии и атмосфере."><span>02</span>Найти треки для моего плейлиста</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Помоги выстроить сильную последовательность треков в моём плейлисте. Найди удачные переходы, контрасты и связки между композициями. Вот мой список: [вставь треки]."><span>03</span>Выстроить порядок и переходы</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Подбери мне 7 новых артистов и треков на основе моих музыкальных предпочтений. Сначала уточни, какие исполнители и звучание мне нравятся, если этой информации недостаточно."><span>04</span>Открыть новых артистов</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Помоги разработать концепцию плейлиста: настроение, музыкальное направление, характер звучания и идеи для названия."><span>05</span>Создать концепцию плейлиста</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Сравни эти два трека по энергии, ритму, атмосфере и звучанию. Подскажи, насколько естественно они могут переходить друг в друга: [укажи треки]."><span>06</span>Сравнить треки и найти связку</button>
                 </div>
             </div>
             <div class="zhmykh-conversation">
                 <div class="zhmykh-messages" id="zhmykhMessages" aria-live="polite">
-                    <div class="zhmykh-message bot">Йо! Я Жмых. Могу поговорить о музыке, помочь с плейлистом или просто обсудить любую тему. С чего начнём?</div>
+                    <div class="zhmykh-message bot">Здравствуйте. Я Жмых — ваш музыкальный AI-помощник. Помогу разобраться в звучании, проанализировать плейлист, подобрать подходящие композиции и найти интересные музыкальные направления. Выберите одну из задач выше или напишите свой запрос.</div>
                 </div>
                 <form class="zhmykh-compose" id="zhmykhForm">
-                    <textarea class="zhmykh-input" id="zhmykhInput" rows="1" maxlength="4000" placeholder="Напиши Жмыху что-нибудь..." required></textarea>
+                    <textarea class="zhmykh-input" id="zhmykhInput" rows="1" maxlength="4000" placeholder="Опишите задачу или задайте музыкальный вопрос..." required></textarea>
                     <button class="zhmykh-send" id="zhmykhSend" type="submit" aria-label="Отправить">↑</button>
                 </form>
                 <div class="zhmykh-compose-foot"><span>ENTER — ОТПРАВИТЬ</span><span>ЖМЫХ МОЖЕТ ОШИБАТЬСЯ · ПРОВЕРЯЙ ВАЖНОЕ</span></div>

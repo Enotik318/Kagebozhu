@@ -452,119 +452,102 @@ body {
   .main-screen .main-logo { margin-bottom:24px; }
 }
 
-/* MODULE LOGIC MAP — monochrome route diagram */
+/* MODULE CAMERA — one focused node, camera travels along one route */
 .module-stage {
-    position:relative; width:min(920px,100%); min-height:500px; margin:clamp(20px,4vh,42px) auto 0;
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; isolation:isolate;
+    position:relative; width:min(980px,100%); min-height:470px; margin:clamp(28px,7vh,72px) auto 0;
+    display:flex; flex-direction:column; align-items:center; isolation:isolate;
 }
-.module-map {
-    position:relative; width:min(780px,100%); height:230px; margin:0 auto 24px;
+.route-viewport {
+    position:relative; width:100%; height:178px; overflow:hidden; margin:0 auto 30px;
+    mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);
 }
-.module-route {
-    position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+.route-track {
+    position:absolute; left:50%; top:0; height:100%; width:1260px;
+    transform:translateX(-210px);
+    transition:transform 1.05s cubic-bezier(.2,.78,.18,1);
 }
-.module-route path {
-    fill:none; stroke:rgba(255,255,255,.3); stroke-width:1.15;
-    stroke-dasharray:3 7; stroke-linecap:round; vector-effect:non-scaling-stroke;
+.route-track svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.route-track .route-line { fill:none; stroke:rgba(255,255,255,.23); stroke-width:1.2; }
+.route-track .route-dash { fill:none; stroke:#fff; stroke-width:1.8; stroke-dasharray:2 13; opacity:.0; filter:drop-shadow(0 0 5px #fff); }
+.route-track.is-travelling .route-dash { opacity:1; animation:routeDash 1s linear both; }
+@keyframes routeDash { from{stroke-dashoffset:150} to{stroke-dashoffset:0} }
+.route-stop {
+    position:absolute; top:49px; width:420px; height:80px; display:flex; justify-content:center; align-items:center;
+    transform:translateX(-50%); transition:opacity .45s,filter .45s;
 }
-.module-route .route-base { stroke:rgba(255,255,255,.22); stroke-dasharray:none; }
-.module-route .route-flow {
-    stroke:#fff; stroke-width:1.8; stroke-dasharray:2 12; opacity:0;
-    filter:drop-shadow(0 0 5px rgba(255,255,255,.8));
+.route-stop:nth-of-type(1) { left:210px; }
+.route-stop:nth-of-type(2) { left:630px; }
+.route-stop:nth-of-type(3) { left:1050px; }
+.route-stop .stop-mark {
+    position:absolute; left:50%; top:50%; width:8px; height:8px; border:1px solid rgba(255,255,255,.55);
+    background:#050505; transform:translate(-50%,-50%) rotate(45deg); z-index:2;
+    transition:all .5s;
 }
-.module-map.is-flowing .route-flow { opacity:1; animation:routeTravel .95s linear both; }
-@keyframes routeTravel { from{stroke-dashoffset:110;opacity:.15} 18%{opacity:1} to{stroke-dashoffset:0;opacity:.9} }
-
-.module-node {
-    position:absolute; z-index:2; width:174px; min-height:76px; padding:13px 15px 12px;
-    display:flex; flex-direction:column; justify-content:center; gap:7px; text-align:left;
-    color:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.52);
-    border-radius:0; background:rgba(0,0,0,.94); cursor:pointer;
-    transition:color .3s,border-color .3s,background .3s,box-shadow .3s,transform .3s;
+.route-stop .stop-label {
+    position:absolute; top:calc(50% + 20px); left:50%; transform:translateX(-50%);
+    color:rgba(255,255,255,.28); font-size:8px; letter-spacing:.19em; white-space:nowrap;
 }
-.module-node::before {
-    content:""; position:absolute; width:5px; height:5px; right:-3px; top:-3px;
-    border:1px solid #aaa; background:#050505; opacity:.6;
+.route-stop.active .stop-mark {
+    width:15px; height:15px; border-color:#fff; background:#fff;
+    box-shadow:0 0 0 8px rgba(255,255,255,.07),0 0 28px rgba(255,255,255,.8);
 }
-.module-node:hover { color:#fff; border-color:#fff; transform:translateY(-3px); }
-.module-node.active {
-    color:#fff; border-color:#fff; background:#151515;
-    box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 34px rgba(255,255,255,.09);
+.route-stop.active .stop-label { color:rgba(255,255,255,.82); }
+.route-stop.passed .stop-mark { background:#777; border-color:#aaa; }
+.route-camera {
+    position:absolute; left:50%; top:49px; width:1px; height:80px; pointer-events:none;
+    background:linear-gradient(transparent,rgba(255,255,255,.25),transparent);
+    box-shadow:0 0 22px rgba(255,255,255,.16);
 }
-.module-node.active::before { background:#fff; box-shadow:0 0 10px #fff; opacity:1; }
-.module-node .node-code { font-size:8px; letter-spacing:.2em; color:rgba(255,255,255,.42); }
-.module-node .node-name { font-size:13px; font-weight:500; letter-spacing:.025em; white-space:nowrap; }
-.module-node .node-status { font-size:8px; letter-spacing:.13em; color:rgba(255,255,255,.38); }
-.module-node.active .node-status { color:rgba(255,255,255,.78); }
-.module-node[data-node="0"] { left:3%; top:26px; }
-.module-node[data-node="1"] { left:calc(50% - 87px); top:122px; }
-.module-node[data-node="2"] { right:3%; top:26px; }
-
-.module-map-label {
-    position:absolute; z-index:1; color:rgba(255,255,255,.3); font-size:8px; letter-spacing:.2em;
-    background:#050505; padding:3px 6px;
+.route-camera::after {
+    content:""; position:absolute; left:-3px; top:50%; width:7px; height:7px; border-radius:50%;
+    background:#fff; box-shadow:0 0 15px 4px rgba(255,255,255,.5); transform:translateY(-50%);
 }
-.module-map-label.label-a { left:29%; top:62px; }
-.module-map-label.label-b { right:27%; top:62px; }
-.module-map-label.label-c { left:50%; top:7px; transform:translateX(-50%); }
-
-.module-detail {
-    position:relative; width:min(600px,calc(100% - 100px)); min-height:190px; padding:25px 30px 27px;
+.module-focus {
+    position:relative; width:min(620px,calc(100% - 60px)); min-height:210px; padding:34px 34px 30px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-    border-top:1px solid rgba(255,255,255,.32); border-bottom:1px solid rgba(255,255,255,.18);
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 18%,rgba(255,255,255,.035) 82%,transparent);
-    transition:opacity .25s,transform .35s;
+    border-top:1px solid rgba(255,255,255,.34); border-bottom:1px solid rgba(255,255,255,.2);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 16%,rgba(255,255,255,.035) 84%,transparent);
+    transition:opacity .3s,transform .45s,filter .3s;
 }
-.module-detail::before,.module-detail::after {
-    content:""; position:absolute; width:5px; height:5px; border:1px solid rgba(255,255,255,.5);
-    background:#050505; top:-3px;
+.module-focus::before,.module-focus::after {
+    content:""; position:absolute; top:-3px; width:5px; height:5px; border:1px solid rgba(255,255,255,.55); background:#050505;
 }
-.module-detail::before { left:18%; } .module-detail::after { right:18%; }
-.module-detail.is-switching { opacity:0; transform:translateY(8px); }
-.module-index { position:absolute; top:15px; left:20px; color:rgba(255,255,255,.36); font-size:9px; letter-spacing:.2em; }
-.module-state { position:absolute; top:15px; right:20px; color:rgba(255,255,255,.48); font-size:8px; letter-spacing:.16em; }
-.module-detail h2 { position:relative; margin-top:16px; font-size:clamp(24px,3.6vw,34px); font-weight:400; letter-spacing:-.045em; }
-.module-description { position:relative; max-width:430px; margin-top:9px; color:rgba(255,255,255,.52); font-size:11px; line-height:1.8; }
+.module-focus::before { left:16%; } .module-focus::after { right:16%; }
+.module-focus.is-moving { opacity:0; transform:translateY(12px) scale(.985); filter:blur(4px); }
+.module-index { position:absolute; top:17px; left:22px; color:rgba(255,255,255,.38); font-size:9px; letter-spacing:.2em; }
+.module-state { position:absolute; top:17px; right:22px; color:rgba(255,255,255,.5); font-size:8px; letter-spacing:.16em; }
+.module-focus h2 { margin-top:16px; font-size:clamp(27px,4vw,39px); font-weight:300; letter-spacing:-.055em; }
+.module-description { max-width:430px; margin-top:11px; color:rgba(255,255,255,.52); font-size:11px; line-height:1.85; }
 .module-open {
-    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:26px;
-    min-width:190px; margin-top:19px; padding:12px 17px 12px 20px;
-    border:1px solid rgba(255,255,255,.78); border-radius:0; background:#f2f2f2; color:#080808;
-    font:600 10px Inter,sans-serif; letter-spacing:.04em; cursor:pointer; transition:.3s;
+    display:inline-flex; align-items:center; justify-content:center; gap:30px; min-width:205px; margin-top:23px;
+    padding:14px 19px 14px 22px; border:1px solid #fff; border-radius:0; background:#f4f4f4; color:#050505;
+    font:600 10px Inter,sans-serif; letter-spacing:.045em; cursor:pointer; transition:.3s;
 }
-.module-open::after { content:"↗"; font-size:15px; font-weight:400; transition:transform .3s; }
-.module-open:hover { background:#fff; transform:translateY(-2px); box-shadow:0 8px 28px rgba(255,255,255,.12); }
+.module-open::after { content:"↗"; font-size:16px; font-weight:400; transition:transform .3s; }
+.module-open:hover { background:#fff; transform:translateY(-3px); box-shadow:0 10px 35px rgba(255,255,255,.13); }
 .module-open:hover::after { transform:translate(3px,-3px); }
-.module-open:disabled { color:rgba(255,255,255,.38); border-color:rgba(255,255,255,.2); background:transparent; cursor:default; transform:none; box-shadow:none; }
-.module-open:disabled::after { content:"· · ·"; }
+.module-open:disabled { color:rgba(255,255,255,.35); border-color:rgba(255,255,255,.2); background:transparent; cursor:default; transform:none; box-shadow:none; }
+.module-open:disabled::after { content:"—"; }
+.module-controls { display:flex; align-items:center; gap:18px; margin-top:22px; }
 .module-arrow {
-    position:absolute; top:94px; width:34px; height:34px; border:1px solid rgba(255,255,255,.28);
-    border-radius:0; background:#050505; color:#fff; font-size:19px; cursor:pointer; z-index:7; transition:.25s;
+    width:31px; height:31px; border:1px solid rgba(255,255,255,.25); border-radius:0;
+    background:transparent; color:#fff; font-size:18px; cursor:pointer; transition:.25s;
 }
-.module-arrow:hover { border-color:#fff; background:#181818; box-shadow:0 0 20px rgba(255,255,255,.1); }
+.module-arrow:hover { border-color:#fff; background:rgba(255,255,255,.08); }
 .module-arrow:disabled { opacity:.3; cursor:wait; }
-.module-arrow.prev { left:0; } .module-arrow.next { right:0; }
-.module-pagination { display:flex; align-items:center; gap:9px; margin-top:18px; z-index:7; }
-.module-dot { width:5px; height:5px; border:0; border-radius:0; background:rgba(255,255,255,.25); cursor:pointer; transition:.3s; padding:0; transform:rotate(45deg); }
-.module-dot.active { width:18px; height:5px; border-radius:0; background:#fff; transform:none; }
-.module-counter { position:absolute; bottom:5px; right:8px; color:rgba(255,255,255,.3); font-size:8px; letter-spacing:.15em; }
-#moduleParticles { display:none; }
-.module-hint { margin-top:14px; color:rgba(255,255,255,.25); font-size:8px; letter-spacing:.18em; text-align:center; }
+.module-counter { color:rgba(255,255,255,.36); font-size:9px; letter-spacing:.2em; min-width:58px; text-align:center; }
+.module-hint { margin-top:17px; color:rgba(255,255,255,.24); font-size:8px; letter-spacing:.18em; text-align:center; }
+
 @media(max-width:650px) {
- .module-stage { min-height:510px; margin-top:12px; }
- .module-map { height:255px; width:100%; margin-bottom:12px; }
- .module-node { width:132px; min-height:70px; padding:10px; }
- .module-node .node-name { font-size:10px; white-space:normal; }
- .module-node .node-code,.module-node .node-status { font-size:7px; }
- .module-node[data-node="0"] { left:1%; top:18px; }
- .module-node[data-node="1"] { left:calc(50% - 66px); top:145px; }
- .module-node[data-node="2"] { right:1%; top:18px; }
- .module-map-label.label-a { left:27%; top:69px; }
- .module-map-label.label-b { right:25%; top:69px; }
- .module-arrow { top:110px; width:28px; height:32px; }
- .module-detail { width:calc(100% - 46px); min-height:190px; padding:27px 13px 20px; }
- .module-index { left:10px; top:12px; font-size:8px; }
- .module-state { right:10px; top:12px; font-size:7px; }
- .module-counter { display:none; }
+ .module-stage { min-height:440px; margin-top:32px; }
+ .route-viewport { height:145px; margin-bottom:24px; }
+ .route-track { top:-10px; }
+ .route-stop { top:42px; }
+ .route-camera { top:42px; height:80px; }
+ .module-focus { width:calc(100% - 34px); min-height:220px; padding:34px 15px 25px; }
+ .module-index { left:12px; top:13px; font-size:8px; }
+ .module-state { right:12px; top:13px; font-size:7px; }
+ .module-description { font-size:10px; }
 }
 /* ZHMYKH MINI AI TEST */
 .zhmykh-launch {
@@ -608,6 +591,81 @@ body {
         transition-duration: .01ms !important;
     }
 }
+
+/* ZHMYKH — DEDICATED MODULE WORKSPACE */
+.zhmykh-page {
+    position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; overflow:auto;
+    background:#050505; color:#fff; opacity:0; visibility:hidden; transform:translateY(16px);
+    transition:opacity .55s ease,transform .65s cubic-bezier(.2,.8,.2,1),visibility .55s;
+}
+.zhmykh-page.open { opacity:1; visibility:visible; transform:translateY(0); }
+.zhmykh-topbar {
+    height:66px; flex:0 0 66px; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center;
+    padding:0 34px; border-bottom:1px solid rgba(255,255,255,.11);
+}
+.zhmykh-back { justify-self:start; border:0; background:none; color:rgba(255,255,255,.56); font:9px Inter,sans-serif; letter-spacing:.17em; cursor:pointer; transition:.25s; }
+.zhmykh-back span { margin-right:10px; font-size:17px; vertical-align:-1px; }
+.zhmykh-back:hover { color:#fff; }
+.zhmykh-topbrand { justify-self:center; font-size:9px; letter-spacing:.24em; color:rgba(255,255,255,.7); white-space:nowrap; }
+.zhmykh-topbrand span { margin:0 9px; color:rgba(255,255,255,.25); }
+.zhmykh-live { justify-self:end; display:flex; align-items:center; gap:9px; color:rgba(255,255,255,.42); font-size:8px; letter-spacing:.16em; }
+.zhmykh-live i,.zhmykh-online-dot { width:6px; height:6px; border-radius:50%; background:#ddd; box-shadow:0 0 12px rgba(255,255,255,.7); }
+.zhmykh-layout { flex:1; min-height:0; width:min(1440px,100%); margin:0 auto; display:grid; grid-template-columns:285px minmax(0,1fr); }
+.zhmykh-sidebar { position:relative; padding:48px 30px 28px 38px; border-right:1px solid rgba(255,255,255,.1); display:flex; flex-direction:column; }
+.zhmykh-module-code { display:flex; justify-content:space-between; color:rgba(255,255,255,.36); font-size:8px; letter-spacing:.18em; }
+.zhmykh-module-code span { color:rgba(255,255,255,.2); }
+.zhmykh-sidebar-title { margin-top:47px; font-size:47px; font-weight:300; letter-spacing:-.08em; }
+.zhmykh-sidebar-title span { color:rgba(255,255,255,.35); }
+.zhmykh-sidebar-subtitle { margin-top:9px; color:rgba(255,255,255,.4); font-size:8px; letter-spacing:.19em; line-height:1.8; }
+.zhmykh-sidebar-rule { height:1px; margin:37px 0 30px; background:rgba(255,255,255,.15); }
+.zhmykh-side-label { margin-bottom:20px; color:rgba(255,255,255,.32); font-size:8px; letter-spacing:.2em; }
+.zhmykh-capability { display:grid; grid-template-columns:27px 1fr; gap:9px; align-items:start; margin:0 0 19px; color:rgba(255,255,255,.55); font-size:10px; line-height:1.6; }
+.zhmykh-capability b { color:rgba(255,255,255,.28); font-size:8px; font-weight:400; letter-spacing:.08em; }
+.zhmykh-sidebar-bottom { display:flex; align-items:center; gap:9px; margin-top:auto; padding-top:20px; border-top:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.4); font-size:8px; letter-spacing:.14em; }
+.zhmykh-sidebar-bottom .zhmykh-online-dot { width:5px; height:5px; }
+.zhmykh-version { margin-left:auto; color:rgba(255,255,255,.22); }
+.zhmykh-workspace { position:relative; min-height:0; display:flex; flex-direction:column; padding:0 clamp(28px,6vw,90px); }
+.zhmykh-welcome { width:min(690px,100%); margin:auto auto 25px; padding-top:34px; transition:opacity .3s,transform .3s; }
+.zhmykh-eyebrow { color:rgba(255,255,255,.38); font-size:8px; letter-spacing:.23em; }
+.zhmykh-welcome h1 { margin-top:23px; font-size:clamp(54px,8vw,92px); line-height:.91; font-weight:300; letter-spacing:-.075em; }
+.zhmykh-welcome h1 em { color:rgba(255,255,255,.42); font-style:normal; }
+.zhmykh-welcome>p { max-width:390px; margin-top:20px; color:rgba(255,255,255,.47); font-size:11px; line-height:1.8; }
+.zhmykh-prompts { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:29px; }
+.zhmykh-prompt { min-height:49px; display:flex; align-items:center; gap:13px; padding:11px 14px; text-align:left; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.025); color:rgba(255,255,255,.68); font:10px Inter,sans-serif; cursor:pointer; transition:.25s; }
+.zhmykh-prompt span { color:rgba(255,255,255,.4); font-size:14px; }
+.zhmykh-prompt:hover { border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.07); color:#fff; }
+.zhmykh-conversation { width:min(760px,100%); margin:0 auto 26px; }
+.zhmykh-messages { min-height:40px; max-height: min(38vh,380px); overflow:auto; display:flex; flex-direction:column; gap:12px; margin-bottom:15px; padding:4px 2px; }
+.zhmykh-message { max-width:88%; padding:14px 17px; border-radius:0; font-size:11px; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
+.zhmykh-message.bot { align-self:flex-start; border-left:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.045); color:rgba(255,255,255,.83); }
+.zhmykh-message.user { align-self:flex-end; border:1px solid rgba(255,255,255,.17); background:rgba(255,255,255,.085); color:#fff; }
+.zhmykh-compose { display:flex; gap:10px; align-items:flex-end; padding:9px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.035); }
+.zhmykh-input { flex:1; min-width:0; min-height:48px; max-height:150px; resize:vertical; padding:14px 12px; border:0; outline:none; background:transparent; color:#fff; font:11px/1.6 Inter,sans-serif; }
+.zhmykh-input::placeholder { color:rgba(255,255,255,.3); }
+.zhmykh-send { width:43px; height:43px; border:0; background:#f1f1f1; color:#050505; font-size:21px; cursor:pointer; transition:.25s; }
+.zhmykh-send:hover { background:#fff; transform:translateY(-2px); }
+.zhmykh-send:disabled { opacity:.35; cursor:wait; transform:none; }
+.zhmykh-compose-foot { display:flex; justify-content:space-between; gap:12px; margin-top:10px; color:rgba(255,255,255,.23); font-size:7px; letter-spacing:.13em; }
+.zhmykh-page.has-messages .zhmykh-welcome { display:none; }
+@media(max-width:760px) {
+ .zhmykh-topbar { height:58px; flex-basis:58px; padding:0 15px; grid-template-columns:1fr auto; }
+ .zhmykh-topbrand { display:none; }
+ .zhmykh-layout { display:flex; flex-direction:column; }
+ .zhmykh-sidebar { padding:18px 20px 15px; border-right:0; border-bottom:1px solid rgba(255,255,255,.1); }
+ .zhmykh-sidebar-title { margin-top:12px; font-size:32px; }
+ .zhmykh-sidebar-subtitle { margin-top:4px; }
+ .zhmykh-sidebar-rule,.zhmykh-side-label,.zhmykh-capability,.zhmykh-sidebar-bottom { display:none; }
+ .zhmykh-module-code { font-size:7px; }
+ .zhmykh-workspace { flex:1; padding:0 17px; }
+ .zhmykh-welcome { margin:30px auto 20px; padding-top:10px; }
+ .zhmykh-welcome h1 { font-size:62px; }
+ .zhmykh-prompts { grid-template-columns:1fr; gap:7px; margin-top:20px; }
+ .zhmykh-prompt { min-height:43px; }
+ .zhmykh-conversation { margin-top:auto; margin-bottom:15px; }
+ .zhmykh-messages { max-height:32vh; }
+ .zhmykh-compose-foot { font-size:6px; }
+}
+
 </style>
 </head>
 <body>
@@ -652,68 +710,86 @@ body {
             <h1>KAGEBOZHU</h1>
             <p>МИНИ ДОФАМИНОВЫЙ САЙТ</p>
         </div>
-        <section class="module-stage" id="moduleStage" aria-label="Модули Kagebozhu">
-            <button class="module-arrow prev" id="modulePrev" type="button" aria-label="Предыдущий модуль">‹</button>
-            <div class="module-map" id="moduleMap">
-                <svg class="module-route" viewBox="0 0 780 230" preserveAspectRatio="none" aria-hidden="true">
-                    <path class="route-base" d="M 150 64 L 390 160 L 630 64"/>
-                    <path class="route-flow" id="routeFlow" d="M 150 64 L 390 160 L 630 64"/>
-                    <circle cx="150" cy="64" r="2" fill="rgba(255,255,255,.6)"/>
-                    <circle cx="390" cy="160" r="2" fill="rgba(255,255,255,.6)"/>
-                    <circle cx="630" cy="64" r="2" fill="rgba(255,255,255,.6)"/>
-                </svg>
-                <span class="module-map-label label-a">NEXT / 01—02</span>
-                <span class="module-map-label label-b">NEXT / 02—03</span>
-                <span class="module-map-label label-c">KAGEBOZHU · SYSTEM MAP</span>
-                <button class="module-node active" data-node="0" type="button" aria-label="Открыть модуль 1">
-                    <span class="node-code">MODULE / 01</span><span class="node-name">Жмых AI</span><span class="node-status">ONLINE</span>
-                </button>
-                <button class="module-node" data-node="1" type="button" aria-label="Открыть модуль 2">
-                    <span class="node-code">MODULE / 02</span><span class="node-name">Музыкальные открытия</span><span class="node-status">COMING SOON</span>
-                </button>
-                <button class="module-node" data-node="2" type="button" aria-label="Открыть модуль 3">
-                    <span class="node-code">MODULE / 03</span><span class="node-name">Музыкальная аналитика</span><span class="node-status">COMING SOON</span>
-                </button>
+        <section class="module-stage" id="moduleStage" aria-label="Путь по модулям">
+            <div class="route-viewport" id="routeViewport">
+                <div class="route-track" id="routeTrack" style="--camera-step:0">
+                    <svg viewBox="0 0 1260 178" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="route-line" d="M210 89 H1050"/>
+                        <path class="route-dash" id="routeDash" d="M210 89 H1050"/>
+                    </svg>
+                    <div class="route-stop active" data-stop="0"><span class="stop-mark"></span><span class="stop-label">01 / ЖМЫХ AI</span></div>
+                    <div class="route-stop" data-stop="1"><span class="stop-mark"></span><span class="stop-label">02 / DISCOVERY</span></div>
+                    <div class="route-stop" data-stop="2"><span class="stop-mark"></span><span class="stop-label">03 / ANALYTICS</span></div>
+                </div>
+                <div class="route-camera"></div>
             </div>
-            <article class="module-detail" id="moduleDetail">
-                <span class="module-index" id="moduleIndex">01 / 03</span>
+            <article class="module-focus" id="moduleDetail">
+                <span class="module-index" id="moduleIndex">MODULE 01 / 03</span>
                 <span class="module-state" id="moduleState">AI ASSISTANT · ONLINE</span>
                 <h2 id="moduleTitle">Жмых AI</h2>
                 <p class="module-description" id="moduleDescription">Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.</p>
-                <button class="module-open" id="moduleOpen" type="button">Открыть Жмыха ↗</button>
+                <button class="module-open" id="moduleOpen" type="button">Войти в модуль</button>
             </article>
-            <button class="module-arrow next" id="moduleNext" type="button" aria-label="Следующий модуль">›</button>
-            <canvas id="moduleParticles" aria-hidden="true"></canvas>
-            <div class="module-pagination" id="modulePagination" aria-label="Выбор модуля">
-                <button class="module-dot active" type="button" aria-label="Модуль 1"></button>
-                <button class="module-dot" type="button" aria-label="Модуль 2"></button>
-                <button class="module-dot" type="button" aria-label="Модуль 3"></button>
+            <div class="module-controls">
+                <button class="module-arrow" id="modulePrev" type="button" aria-label="Предыдущий модуль">←</button>
+                <span class="module-counter" id="moduleCounter">01 — 03</span>
+                <button class="module-arrow" id="moduleNext" type="button" aria-label="Следующий модуль">→</button>
             </div>
-            <span class="module-counter" id="moduleCounter">01 — 03</span>
         </section>
         <p class="module-hint">ИСПОЛЬЗУЙ СТРЕЛКИ, ЧТОБЫ ПЕРЕКЛЮЧАТЬ МОДУЛИ</p>
-        <button class="zhmykh-launch" id="zhmykhLaunch" type="button" hidden>
-            <span class="pulse"></span> Открыть чат Жмыха
-        </button>
-        <section class="zhmykh-panel" id="zhmykhPanel" aria-label="Чат Жмыха">
-            <div class="zhmykh-head">
-                <div>
-                    <div class="zhmykh-name">Жмых · AI</div>
-                    <div class="zhmykh-status" id="zhmykhStatus">Готов к тестированию</div>
-                </div>
-                <button class="zhmykh-close" id="zhmykhClose" type="button" aria-label="Закрыть">×</button>
-            </div>
-            <div class="zhmykh-messages" id="zhmykhMessages" aria-live="polite">
-                <div class="zhmykh-message bot">Йо! Я Жмых. Напиши любой запрос — пока проверяем, как я думаю и отвечаю. 🎧</div>
-            </div>
-            <form class="zhmykh-compose" id="zhmykhForm">
-                <textarea class="zhmykh-input" id="zhmykhInput" rows="1" maxlength="4000" placeholder="Напиши Жмыху что-нибудь..." required></textarea>
-                <button class="zhmykh-send" id="zhmykhSend" type="submit" aria-label="Отправить">↑</button>
-            </form>
-            <p class="zhmykh-hint">Тестовый режим · До 4 000 символов за запрос · Ключ хранится на сервере</p>
-        </section>
     </div>
 </main>
+
+
+<!-- ZHMYKH MODULE PAGE -->
+<section class="zhmykh-page" id="zhmykhPage" aria-label="Модуль Жмых AI">
+    <header class="zhmykh-topbar">
+        <button class="zhmykh-back" id="zhmykhBack" type="button"><span>←</span> ВСЕ МОДУЛИ</button>
+        <div class="zhmykh-topbrand">KAGEBOZHU <span>/</span> MODULE 01</div>
+        <div class="zhmykh-live"><i></i> <span id="zhmykhStatus">SYSTEM ONLINE</span></div>
+    </header>
+    <div class="zhmykh-layout">
+        <aside class="zhmykh-sidebar">
+            <div class="zhmykh-module-code">AI MODULE <span>01—03</span></div>
+            <div class="zhmykh-sidebar-title">Жмых<span>.</span></div>
+            <p class="zhmykh-sidebar-subtitle">ТВОЙ МУЗЫКАЛЬНЫЙ ИНТЕЛЛЕКТ</p>
+            <div class="zhmykh-sidebar-rule"></div>
+            <div class="zhmykh-side-label">ЧТО Я УМЕЮ</div>
+            <div class="zhmykh-capability"><b>01</b><span>Обсуждать музыку и артистов</span></div>
+            <div class="zhmykh-capability"><b>02</b><span>Подбирать треки под настроение</span></div>
+            <div class="zhmykh-capability"><b>03</b><span>Помогать с плейлистами и идеями</span></div>
+            <div class="zhmykh-capability"><b>04</b><span>Отвечать на любые вопросы</span></div>
+            <div class="zhmykh-sidebar-bottom">
+                <span class="zhmykh-online-dot"></span>
+                <span>GEMINI ENGINE</span>
+                <span class="zhmykh-version">V 1.0</span>
+            </div>
+        </aside>
+        <main class="zhmykh-workspace">
+            <div class="zhmykh-welcome" id="zhmykhWelcome">
+                <div class="zhmykh-eyebrow">YOUR PERSONAL MUSIC INTELLIGENCE</div>
+                <h1>С чего<br><em>начнём?</em></h1>
+                <p>Спроси о музыке, попроси найти новое звучание или просто начни разговор.</p>
+                <div class="zhmykh-prompts">
+                    <button type="button" class="zhmykh-prompt" data-prompt="Подбери мне 5 необычных треков с мощной энергией"> <span>↗</span> Подбери необычные треки</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Помоги придумать концепцию нового плейлиста"> <span>↗</span> Придумай концепцию плейлиста</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Расскажи, чем интересен звук Travis Scott"> <span>↗</span> Разбери звучание артиста</button>
+                    <button type="button" class="zhmykh-prompt" data-prompt="Посоветуй музыку для нового открытия"> <span>↗</span> Открой для меня что-то новое</button>
+                </div>
+            </div>
+            <div class="zhmykh-conversation">
+                <div class="zhmykh-messages" id="zhmykhMessages" aria-live="polite">
+                    <div class="zhmykh-message bot">Йо! Я Жмых. Могу поговорить о музыке, помочь с плейлистом или просто обсудить любую тему. С чего начнём?</div>
+                </div>
+                <form class="zhmykh-compose" id="zhmykhForm">
+                    <textarea class="zhmykh-input" id="zhmykhInput" rows="1" maxlength="4000" placeholder="Напиши Жмыху что-нибудь..." required></textarea>
+                    <button class="zhmykh-send" id="zhmykhSend" type="submit" aria-label="Отправить">↑</button>
+                </form>
+                <div class="zhmykh-compose-foot"><span>ENTER — ОТПРАВИТЬ</span><span>ЖМЫХ МОЖЕТ ОШИБАТЬСЯ · ПРОВЕРЯЙ ВАЖНОЕ</span></div>
+            </div>
+        </main>
+    </div>
+</section>
 
 <!-- AVATAR: ONLY AFTER LOGIN -->
 <button class="profile-button" id="profileButton"
@@ -1028,7 +1104,7 @@ overlay.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeAccount();
+    if (event.key === 'Escape') { closeZhmykhPage(); closeAccount(); }
 });
 
 /* LOGOUT */
@@ -1050,94 +1126,86 @@ document.getElementById('logoutButton').addEventListener('click', () => {
 });
 
 
-/* MODULE LOGIC MAP + ROUTE TRANSITION */
+/* MODULE CAMERA — camera follows the route between modules */
 const moduleData = [
-    {title:'Жмых AI', description:'Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.', state:'AI ASSISTANT · ONLINE', button:'Открыть Жмыха', ready:true},
-    {title:'Музыкальные открытия', description:'Исследуй новые звучания, находи неожиданных исполнителей и открывай музыку, которая попадает точно в настроение.', state:'MODULE 02 · COMING SOON', button:'Скоро', ready:false},
-    {title:'Музыкальная аналитика', description:'Твоя музыкальная карта: любимые жанры, исполнители, привычки прослушивания и интересные закономерности.', state:'MODULE 03 · COMING SOON', button:'Скоро', ready:false}
+    {title:'Жмых AI',description:'Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.',state:'AI ASSISTANT · ONLINE',button:'Войти в модуль',ready:true},
+    {title:'Музыкальные открытия',description:'Следующая точка маршрута. Новые исполнители, неожиданные звучания и музыка, которую ещё предстоит открыть.',state:'MODULE 02 · IN DEVELOPMENT',button:'Скоро',ready:false},
+    {title:'Музыкальная аналитика',description:'Третья точка маршрута. Твоя музыкальная карта, привычки прослушивания и закономерности.',state:'MODULE 03 · IN DEVELOPMENT',button:'Скоро',ready:false}
 ];
-const moduleCard = document.getElementById('moduleDetail');
-const moduleTitle = document.getElementById('moduleTitle');
-const moduleDescription = document.getElementById('moduleDescription');
-const moduleState = document.getElementById('moduleState');
-const moduleIndex = document.getElementById('moduleIndex');
-const moduleOpen = document.getElementById('moduleOpen');
-const moduleCounter = document.getElementById('moduleCounter');
-const moduleDots = [...document.querySelectorAll('.module-dot')];
-const moduleNodes = [...document.querySelectorAll('.module-node')];
-const moduleMap = document.getElementById('moduleMap');
-const modulePrev = document.getElementById('modulePrev');
-const moduleNext = document.getElementById('moduleNext');
-let activeModule = 0;
-let moduleBusy = false;
+const moduleCard=document.getElementById('moduleDetail');
+const moduleTitle=document.getElementById('moduleTitle');
+const moduleDescription=document.getElementById('moduleDescription');
+const moduleState=document.getElementById('moduleState');
+const moduleIndex=document.getElementById('moduleIndex');
+const moduleOpen=document.getElementById('moduleOpen');
+const moduleCounter=document.getElementById('moduleCounter');
+const moduleTrack=document.getElementById('routeTrack');
+const routeDash=document.getElementById('routeDash');
+const routeStops=[...document.querySelectorAll('.route-stop')];
+const modulePrev=document.getElementById('modulePrev');
+const moduleNext=document.getElementById('moduleNext');
+let activeModule=0;
+let moduleBusy=false;
 
-function renderModule(index) {
-    const item = moduleData[index];
-    moduleTitle.textContent = item.title;
-    moduleDescription.textContent = item.description;
-    moduleState.textContent = item.state;
-    moduleIndex.textContent = String(index+1).padStart(2,'0') + ' / 03';
-    moduleCounter.textContent = String(index+1).padStart(2,'0') + ' — 03';
-    moduleOpen.textContent = item.button;
-    moduleOpen.disabled = !item.ready;
-    moduleDots.forEach((dot,i) => dot.classList.toggle('active', i===index));
-    moduleNodes.forEach((node,i) => {
-        node.classList.toggle('active', i===index);
-        node.setAttribute('aria-current', i===index ? 'step' : 'false');
+function renderModule(index){
+    const item=moduleData[index];
+    moduleTitle.textContent=item.title;
+    moduleDescription.textContent=item.description;
+    moduleState.textContent=item.state;
+    moduleIndex.textContent=`MODULE ${String(index+1).padStart(2,'0')} / 03`;
+    moduleCounter.textContent=`${String(index+1).padStart(2,'0')} — 03`;
+    moduleOpen.textContent=item.button;
+    moduleOpen.disabled=!item.ready;
+    moduleTrack.style.transform=`translateX(${-210-index*420}px)`;
+    routeStops.forEach((stop,i)=>{
+        stop.classList.toggle('active',i===index);
+        stop.classList.toggle('passed',i<index);
     });
 }
-
-function changeModule(nextIndex) {
-    if (moduleBusy || nextIndex === activeModule) return;
-    moduleBusy = true;
-    modulePrev.disabled = true;
-    moduleNext.disabled = true;
-
-    const direction = nextIndex > activeModule ? 1 : -1;
-    moduleCard.classList.add('is-switching');
-    moduleMap.classList.remove('is-flowing');
-    void moduleMap.offsetWidth;
-
-    // Animate the route's signal from the current node to the selected node.
-    const route = document.getElementById('routeFlow');
-    if (route) {
-        route.style.strokeDasharray = direction > 0 ? '2 12' : '2 12';
-        route.style.strokeDashoffset = direction > 0 ? '110' : '-110';
-    }
-    moduleMap.classList.add('is-flowing');
-
-    window.setTimeout(() => {
-        activeModule = (nextIndex + moduleData.length) % moduleData.length;
+function changeModule(nextIndex){
+    if(moduleBusy||nextIndex===activeModule)return;
+    moduleBusy=true;
+    modulePrev.disabled=true; moduleNext.disabled=true;
+    const direction=nextIndex>activeModule?1:-1;
+    moduleCard.classList.add('is-moving');
+    moduleTrack.classList.remove('is-travelling');
+    void moduleTrack.offsetWidth;
+    routeDash.style.strokeDashoffset=direction>0?'150':'-150';
+    moduleTrack.classList.add('is-travelling');
+    // The camera moves along the route; the active waypoint arrives in the center of the viewport.
+    moduleTrack.style.setProperty('--camera-step',nextIndex);
+    window.setTimeout(()=>{
+        activeModule=nextIndex;
         renderModule(activeModule);
-        moduleCard.classList.remove('is-switching');
-        moduleMap.classList.remove('is-flowing');
-        moduleBusy = false;
-        modulePrev.disabled = false;
-        moduleNext.disabled = false;
-    }, 430);
+        moduleCard.classList.remove('is-moving');
+        moduleTrack.classList.remove('is-travelling');
+        moduleBusy=false;
+        modulePrev.disabled=false; moduleNext.disabled=false;
+    },650);
 }
-
 modulePrev.addEventListener('click',()=>changeModule((activeModule-1+moduleData.length)%moduleData.length));
 moduleNext.addEventListener('click',()=>changeModule((activeModule+1)%moduleData.length));
-moduleDots.forEach((dot,i)=>dot.addEventListener('click',()=>changeModule(i)));
-moduleNodes.forEach((node,i)=>node.addEventListener('click',()=>changeModule(i)));
 document.addEventListener('keydown',event=>{
-    if (!mainScreen.classList.contains('visible') || overlay.classList.contains('active')) return;
-    if (event.key==='ArrowLeft') changeModule((activeModule-1+moduleData.length)%moduleData.length);
-    if (event.key==='ArrowRight') changeModule((activeModule+1)%moduleData.length);
+    if(!mainScreen.classList.contains('visible')||overlay.classList.contains('active')||document.getElementById('zhmykhPage').classList.contains('open'))return;
+    if(event.key==='ArrowLeft')changeModule((activeModule-1+moduleData.length)%moduleData.length);
+    if(event.key==='ArrowRight')changeModule((activeModule+1)%moduleData.length);
 });
+const zhmykhPage=document.getElementById('zhmykhPage');
+const zhmykhBack=document.getElementById('zhmykhBack');
 moduleOpen.addEventListener('click',()=>{
-    if (!moduleData[activeModule].ready) return;
-    zhmykhPanel.classList.add('open');
-    zhmykhInput.focus();
-    zhmykhPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(!moduleData[activeModule].ready)return;
+    zhmykhPage.classList.add('open');
+    document.body.style.overflow='hidden';
+    setTimeout(()=>zhmykhInput.focus(),500);
 });
+function closeZhmykhPage(){
+    zhmykhPage.classList.remove('open');
+    document.body.style.overflow='';
+}
+zhmykhBack.addEventListener('click',closeZhmykhPage);
 renderModule(0);
 
 /* ZHMYKH AI TEST CHAT */
-const zhmykhLaunch = document.getElementById('zhmykhLaunch');
-const zhmykhPanel = document.getElementById('zhmykhPanel');
-const zhmykhClose = document.getElementById('zhmykhClose');
 const zhmykhForm = document.getElementById('zhmykhForm');
 const zhmykhInput = document.getElementById('zhmykhInput');
 const zhmykhSend = document.getElementById('zhmykhSend');
@@ -1145,11 +1213,19 @@ const zhmykhMessages = document.getElementById('zhmykhMessages');
 const zhmykhStatus = document.getElementById('zhmykhStatus');
 const zhmykhHistory = [];
 
-zhmykhLaunch.addEventListener('click', () => {
-    zhmykhPanel.classList.toggle('open');
-    if (zhmykhPanel.classList.contains('open')) zhmykhInput.focus();
+document.querySelectorAll('.zhmykh-prompt').forEach(button => {
+    button.addEventListener('click', () => {
+        zhmykhInput.value = button.dataset.prompt || '';
+        zhmykhInput.focus();
+        zhmykhForm.requestSubmit();
+    });
 });
-zhmykhClose.addEventListener('click', () => zhmykhPanel.classList.remove('open'));
+const zhmykhWelcome = document.getElementById('zhmykhWelcome');
+function updateZhmykhConversationState(){
+    const hasUserMessage = zhmykhMessages.querySelector('.zhmykh-message.user');
+    document.getElementById('zhmykhPage').classList.toggle('has-messages', !!hasUserMessage);
+}
+
 
 function addZhmykhMessage(text, role) {
     const item = document.createElement('div');
@@ -1157,6 +1233,7 @@ function addZhmykhMessage(text, role) {
     item.textContent = text;
     zhmykhMessages.appendChild(item);
     zhmykhMessages.scrollTop = zhmykhMessages.scrollHeight;
+    updateZhmykhConversationState();
     return item;
 }
 

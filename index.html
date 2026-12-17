@@ -452,77 +452,120 @@ body {
   .main-screen .main-logo { margin-bottom:24px; }
 }
 
-/* CENTRAL MODULE CAROUSEL */
+/* MODULE LOGIC MAP — monochrome route diagram */
 .module-stage {
-    position:relative; width:min(820px,100%); min-height:570px; margin: clamp(18px,4vh,42px) auto 0;
-    display:flex; align-items:center; justify-content:center; isolation:isolate;
+    position:relative; width:min(920px,100%); min-height:500px; margin:clamp(20px,4vh,42px) auto 0;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; isolation:isolate;
 }
-.module-card {
-    --module-glow: rgba(255,255,255,.13);
-    position:relative; width:min(650px,calc(100% - 108px)); min-height:490px; padding:26px 34px 32px;
+.module-map {
+    position:relative; width:min(780px,100%); height:230px; margin:0 auto 24px;
+}
+.module-route {
+    position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+}
+.module-route path {
+    fill:none; stroke:rgba(255,255,255,.3); stroke-width:1.15;
+    stroke-dasharray:3 7; stroke-linecap:round; vector-effect:non-scaling-stroke;
+}
+.module-route .route-base { stroke:rgba(255,255,255,.22); stroke-dasharray:none; }
+.module-route .route-flow {
+    stroke:#fff; stroke-width:1.8; stroke-dasharray:2 12; opacity:0;
+    filter:drop-shadow(0 0 5px rgba(255,255,255,.8));
+}
+.module-map.is-flowing .route-flow { opacity:1; animation:routeTravel .95s linear both; }
+@keyframes routeTravel { from{stroke-dashoffset:110;opacity:.15} 18%{opacity:1} to{stroke-dashoffset:0;opacity:.9} }
+
+.module-node {
+    position:absolute; z-index:2; width:174px; min-height:76px; padding:13px 15px 12px;
+    display:flex; flex-direction:column; justify-content:center; gap:7px; text-align:left;
+    color:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.52);
+    border-radius:0; background:rgba(0,0,0,.94); cursor:pointer;
+    transition:color .3s,border-color .3s,background .3s,box-shadow .3s,transform .3s;
+}
+.module-node::before {
+    content:""; position:absolute; width:5px; height:5px; right:-3px; top:-3px;
+    border:1px solid #aaa; background:#050505; opacity:.6;
+}
+.module-node:hover { color:#fff; border-color:#fff; transform:translateY(-3px); }
+.module-node.active {
+    color:#fff; border-color:#fff; background:#151515;
+    box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 34px rgba(255,255,255,.09);
+}
+.module-node.active::before { background:#fff; box-shadow:0 0 10px #fff; opacity:1; }
+.module-node .node-code { font-size:8px; letter-spacing:.2em; color:rgba(255,255,255,.42); }
+.module-node .node-name { font-size:13px; font-weight:500; letter-spacing:.025em; white-space:nowrap; }
+.module-node .node-status { font-size:8px; letter-spacing:.13em; color:rgba(255,255,255,.38); }
+.module-node.active .node-status { color:rgba(255,255,255,.78); }
+.module-node[data-node="0"] { left:3%; top:26px; }
+.module-node[data-node="1"] { left:calc(50% - 87px); top:122px; }
+.module-node[data-node="2"] { right:3%; top:26px; }
+
+.module-map-label {
+    position:absolute; z-index:1; color:rgba(255,255,255,.3); font-size:8px; letter-spacing:.2em;
+    background:#050505; padding:3px 6px;
+}
+.module-map-label.label-a { left:29%; top:62px; }
+.module-map-label.label-b { right:27%; top:62px; }
+.module-map-label.label-c { left:50%; top:7px; transform:translateX(-50%); }
+
+.module-detail {
+    position:relative; width:min(600px,calc(100% - 100px)); min-height:190px; padding:25px 30px 27px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-    overflow:hidden; border:1px solid rgba(255,255,255,.16); border-radius:30px;
-    background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.018) 58%,rgba(255,255,255,.045));
-    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
-    box-shadow:0 35px 110px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.09),0 0 80px var(--module-glow);
-    transition:opacity .28s ease, transform .72s cubic-bezier(.2,.8,.2,1), filter .35s ease;
-    will-change:transform,opacity,filter;
+    border-top:1px solid rgba(255,255,255,.32); border-bottom:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 18%,rgba(255,255,255,.035) 82%,transparent);
+    transition:opacity .25s,transform .35s;
 }
-.module-card::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.85; background:radial-gradient(ellipse at 50% 20%,var(--module-glow),transparent 54%),linear-gradient(120deg,rgba(255,255,255,.055),transparent 35%,transparent 72%,rgba(255,255,255,.035)); }
-.module-card.is-leaving-left { opacity:0; transform:translateX(-24px) scale(.985); filter:blur(3px); }
-.module-card.is-leaving-right { opacity:0; transform:translateX(24px) scale(.985); filter:blur(3px); }
-.module-card.is-entering-from-right { animation:moduleArriveRight .9s cubic-bezier(.16,1,.3,1) both; }
-.module-card.is-entering-from-left { animation:moduleArriveLeft .9s cubic-bezier(.16,1,.3,1) both; }
-@keyframes moduleArriveRight { from{opacity:0;transform:translateX(115px) scale(.94) rotateY(7deg);filter:blur(12px)} to{opacity:1;transform:translateX(0) scale(1) rotateY(0);filter:blur(0)} }
-@keyframes moduleArriveLeft { from{opacity:0;transform:translateX(-115px) scale(.94) rotateY(-7deg);filter:blur(12px)} to{opacity:1;transform:translateX(0) scale(1) rotateY(0);filter:blur(0)} }
-.module-index { position:absolute; top:24px; left:27px; color:rgba(255,255,255,.38); font-size:9px; letter-spacing:.24em; }
-.module-state { position:absolute; top:22px; right:26px; color:rgba(255,255,255,.52); font-size:9px; letter-spacing:.18em; }
-.module-art { width:min(100%,500px); height:235px; position:relative; display:grid; place-items:center; margin:20px auto 19px; overflow:hidden; border:1px solid rgba(255,255,255,.09); border-radius:22px; background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.105),transparent 57%),linear-gradient(135deg,rgba(255,255,255,.045),rgba(255,255,255,.008)); }
-.module-art::before { content:""; position:absolute; inset:0; opacity:.45; background-image:radial-gradient(rgba(255,255,255,.55) .7px,transparent .8px); background-size:17px 17px; mask-image:linear-gradient(90deg,transparent,black 22%,black 78%,transparent); }
-.module-art.modul1-art { width:min(100%,560px); height:270px; margin:10px auto 18px; overflow:hidden; border:0; border-radius:24px; background-color:#020202; background-image:radial-gradient(ellipse at 50% 52%,rgba(255,255,255,.13),transparent 52%),url('./modul1.webp'); background-repeat:no-repeat; background-position:center,center; background-size:100% 100%,270px 270px; box-shadow:inset 0 0 55px rgba(0,0,0,.45),0 18px 60px rgba(0,0,0,.28); isolation:isolate; }
-.module-art.modul1-art::before { content:""; position:absolute; inset:8% 15%; border:1px solid rgba(255,255,255,.10); border-radius:50%; transform:rotate(-12deg) scaleY(.34); opacity:.8; background:none; box-shadow:0 0 30px rgba(255,255,255,.06); }
-.module-art.modul1-art::after { content:""; position:absolute; width:8px; height:8px; left:50%; top:50%; border-radius:50%; background:#fff; box-shadow:0 0 16px 5px rgba(255,255,255,.55),0 0 60px 18px rgba(255,255,255,.14); transform:translate(-50%,-50%); opacity:.0; animation:modul1Pulse 4.5s ease-in-out infinite; }
-@keyframes modul1Pulse { 0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.7)} 50%{opacity:.85;transform:translate(-50%,-50%) scale(1.25)} }
-.ai-core { position:relative; z-index:1; width:112px; height:112px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff 0%,#d7d7d7 7%,#777 22%,#222 52%,#080808 72%); box-shadow:0 0 28px rgba(255,255,255,.25),0 0 85px rgba(255,255,255,.14),inset -12px -14px 28px #000; animation:coreFloat 5s ease-in-out infinite; }
-.ai-core::before,.ai-core::after { content:""; position:absolute; inset:-25px; border:1px solid rgba(255,255,255,.48); border-radius:50%; transform:rotateX(67deg) rotateZ(-22deg); animation:orbit 9s linear infinite; }
-.ai-core::after { inset:-45px -13px; transform:rotateX(72deg) rotateZ(48deg); opacity:.48; animation-duration:13s; animation-direction:reverse; }
-.core-glint { position:absolute; width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 16px 4px rgba(255,255,255,.65); top:31px; left:70px; }
-@keyframes coreFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
-@keyframes orbit { to{transform:rotateX(67deg) rotateZ(338deg)} }
-.module-art.coming-art { background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.1),transparent 55%),linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); }
-.coming-symbol { position:relative; z-index:1; width:125px; height:125px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.22); border-radius:50%; color:rgba(255,255,255,.9); font-size:48px; font-weight:200; box-shadow:0 0 65px rgba(255,255,255,.09),inset 0 0 35px rgba(255,255,255,.055); animation:coreFloat 6s ease-in-out infinite; }
-.module-art.discovery-art .coming-symbol { border-style:dashed; transform:rotate(-12deg); }
-.module-art.analytics-art .coming-symbol { border-radius:28px; transform:rotate(45deg) scale(.78); }
-.module-card h2 { position:relative; font-size:clamp(26px,4vw,38px); font-weight:400; letter-spacing:-.055em; }
-.module-description { position:relative; max-width:430px; margin-top:12px; color:rgba(255,255,255,.53); font-size:12px; line-height:1.8; }
-.module-open { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:28px; min-width:205px; margin-top:25px; padding:15px 19px 15px 23px; border:1px solid rgba(255,255,255,.85); border-radius:13px; background:linear-gradient(110deg,#fff,#e8e8e8); color:#080808; font:600 11px Inter,sans-serif; cursor:pointer; transition:transform .35s,box-shadow .35s,background .35s; }
-.module-open::after { content:"↗"; font-size:16px; font-weight:400; transition:transform .35s; }
-.module-open:hover { transform:translateY(-3px); box-shadow:0 13px 38px rgba(255,255,255,.19); background:#fff; }
+.module-detail::before,.module-detail::after {
+    content:""; position:absolute; width:5px; height:5px; border:1px solid rgba(255,255,255,.5);
+    background:#050505; top:-3px;
+}
+.module-detail::before { left:18%; } .module-detail::after { right:18%; }
+.module-detail.is-switching { opacity:0; transform:translateY(8px); }
+.module-index { position:absolute; top:15px; left:20px; color:rgba(255,255,255,.36); font-size:9px; letter-spacing:.2em; }
+.module-state { position:absolute; top:15px; right:20px; color:rgba(255,255,255,.48); font-size:8px; letter-spacing:.16em; }
+.module-detail h2 { position:relative; margin-top:16px; font-size:clamp(24px,3.6vw,34px); font-weight:400; letter-spacing:-.045em; }
+.module-description { position:relative; max-width:430px; margin-top:9px; color:rgba(255,255,255,.52); font-size:11px; line-height:1.8; }
+.module-open {
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:26px;
+    min-width:190px; margin-top:19px; padding:12px 17px 12px 20px;
+    border:1px solid rgba(255,255,255,.78); border-radius:0; background:#f2f2f2; color:#080808;
+    font:600 10px Inter,sans-serif; letter-spacing:.04em; cursor:pointer; transition:.3s;
+}
+.module-open::after { content:"↗"; font-size:15px; font-weight:400; transition:transform .3s; }
+.module-open:hover { background:#fff; transform:translateY(-2px); box-shadow:0 8px 28px rgba(255,255,255,.12); }
 .module-open:hover::after { transform:translate(3px,-3px); }
-.module-open:disabled { color:rgba(255,255,255,.5); border-color:rgba(255,255,255,.14); background:rgba(255,255,255,.045); cursor:default; transform:none; box-shadow:none; }
+.module-open:disabled { color:rgba(255,255,255,.38); border-color:rgba(255,255,255,.2); background:transparent; cursor:default; transform:none; box-shadow:none; }
 .module-open:disabled::after { content:"· · ·"; }
-.module-arrow { position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border:1px solid rgba(255,255,255,.16); border-radius:50%; background:rgba(255,255,255,.045); color:white; font-size:24px; cursor:pointer; transition:.3s; z-index:7; backdrop-filter:blur(12px); }
-.module-arrow:hover { background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.45); box-shadow:0 0 28px rgba(255,255,255,.1); }
-.module-arrow:disabled { opacity:.35; cursor:wait; }
+.module-arrow {
+    position:absolute; top:94px; width:34px; height:34px; border:1px solid rgba(255,255,255,.28);
+    border-radius:0; background:#050505; color:#fff; font-size:19px; cursor:pointer; z-index:7; transition:.25s;
+}
+.module-arrow:hover { border-color:#fff; background:#181818; box-shadow:0 0 20px rgba(255,255,255,.1); }
+.module-arrow:disabled { opacity:.3; cursor:wait; }
 .module-arrow.prev { left:0; } .module-arrow.next { right:0; }
-.module-pagination { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; z-index:7; }
-.module-dot { width:5px; height:5px; border:0; border-radius:50%; background:rgba(255,255,255,.25); cursor:pointer; transition:.3s; padding:0; }
-.module-dot.active { width:22px; border-radius:5px; background:#fff; }
-.module-counter { position:absolute; bottom:0; right:7px; color:rgba(255,255,255,.3); font-size:9px; letter-spacing:.15em; }
-#moduleParticles { position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; }
-.module-hint { margin-top:22px; color:rgba(255,255,255,.25); font-size:9px; letter-spacing:.17em; text-align:center; }
-@media(max-width:600px) {
+.module-pagination { display:flex; align-items:center; gap:9px; margin-top:18px; z-index:7; }
+.module-dot { width:5px; height:5px; border:0; border-radius:0; background:rgba(255,255,255,.25); cursor:pointer; transition:.3s; padding:0; transform:rotate(45deg); }
+.module-dot.active { width:18px; height:5px; border-radius:0; background:#fff; transform:none; }
+.module-counter { position:absolute; bottom:5px; right:8px; color:rgba(255,255,255,.3); font-size:8px; letter-spacing:.15em; }
+#moduleParticles { display:none; }
+.module-hint { margin-top:14px; color:rgba(255,255,255,.25); font-size:8px; letter-spacing:.18em; text-align:center; }
+@media(max-width:650px) {
  .module-stage { min-height:510px; margin-top:12px; }
- .module-card { width:calc(100% - 62px); min-height:445px; padding:30px 17px 25px; border-radius:23px; }
- .module-art { height:205px; margin:22px auto 17px; }
- .module-art.modul1-art { height:225px; background-size:100% 100%,225px 225px; }
- .module-arrow { width:38px; height:38px; font-size:20px; }
- .module-arrow.prev { left:0; } .module-arrow.next { right:0; }
- .module-index { left:17px; top:20px; } .module-state { right:17px; top:19px; font-size:8px; }
+ .module-map { height:255px; width:100%; margin-bottom:12px; }
+ .module-node { width:132px; min-height:70px; padding:10px; }
+ .module-node .node-name { font-size:10px; white-space:normal; }
+ .module-node .node-code,.module-node .node-status { font-size:7px; }
+ .module-node[data-node="0"] { left:1%; top:18px; }
+ .module-node[data-node="1"] { left:calc(50% - 66px); top:145px; }
+ .module-node[data-node="2"] { right:1%; top:18px; }
+ .module-map-label.label-a { left:27%; top:69px; }
+ .module-map-label.label-b { right:25%; top:69px; }
+ .module-arrow { top:110px; width:28px; height:32px; }
+ .module-detail { width:calc(100% - 46px); min-height:190px; padding:27px 13px 20px; }
+ .module-index { left:10px; top:12px; font-size:8px; }
+ .module-state { right:10px; top:12px; font-size:7px; }
  .module-counter { display:none; }
 }
-
-
 /* ZHMYKH MINI AI TEST */
 .zhmykh-launch {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -611,14 +654,32 @@ body {
         </div>
         <section class="module-stage" id="moduleStage" aria-label="Модули Kagebozhu">
             <button class="module-arrow prev" id="modulePrev" type="button" aria-label="Предыдущий модуль">‹</button>
-            <article class="module-card" id="moduleCard">
+            <div class="module-map" id="moduleMap">
+                <svg class="module-route" viewBox="0 0 780 230" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="route-base" d="M 150 64 L 390 160 L 630 64"/>
+                    <path class="route-flow" id="routeFlow" d="M 150 64 L 390 160 L 630 64"/>
+                    <circle cx="150" cy="64" r="2" fill="rgba(255,255,255,.6)"/>
+                    <circle cx="390" cy="160" r="2" fill="rgba(255,255,255,.6)"/>
+                    <circle cx="630" cy="64" r="2" fill="rgba(255,255,255,.6)"/>
+                </svg>
+                <span class="module-map-label label-a">NEXT / 01—02</span>
+                <span class="module-map-label label-b">NEXT / 02—03</span>
+                <span class="module-map-label label-c">KAGEBOZHU · SYSTEM MAP</span>
+                <button class="module-node active" data-node="0" type="button" aria-label="Открыть модуль 1">
+                    <span class="node-code">MODULE / 01</span><span class="node-name">Жмых AI</span><span class="node-status">ONLINE</span>
+                </button>
+                <button class="module-node" data-node="1" type="button" aria-label="Открыть модуль 2">
+                    <span class="node-code">MODULE / 02</span><span class="node-name">Музыкальные открытия</span><span class="node-status">COMING SOON</span>
+                </button>
+                <button class="module-node" data-node="2" type="button" aria-label="Открыть модуль 3">
+                    <span class="node-code">MODULE / 03</span><span class="node-name">Музыкальная аналитика</span><span class="node-status">COMING SOON</span>
+                </button>
+            </div>
+            <article class="module-detail" id="moduleDetail">
                 <span class="module-index" id="moduleIndex">01 / 03</span>
                 <span class="module-state" id="moduleState">AI ASSISTANT · ONLINE</span>
-                <div class="module-art" id="moduleArt" aria-hidden="true">
-                    <div class="ai-core"><span class="core-glint"></span></div>
-                </div>
                 <h2 id="moduleTitle">Жмых AI</h2>
-                <p class="module-description" id="moduleDescription">Твой музыкальный интеллект. Общайся, задавай вопросы и исследуй музыку.</p>
+                <p class="module-description" id="moduleDescription">Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.</p>
                 <button class="module-open" id="moduleOpen" type="button">Открыть Жмыха ↗</button>
             </article>
             <button class="module-arrow next" id="moduleNext" type="button" aria-label="Следующий модуль">›</button>
@@ -989,14 +1050,13 @@ document.getElementById('logoutButton').addEventListener('click', () => {
 });
 
 
-/* CENTRAL MODULE CAROUSEL + DIRECTIONAL PARTICLE WIND */
+/* MODULE LOGIC MAP + ROUTE TRANSITION */
 const moduleData = [
-    {title:'Жмых AI', description:'Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.', state:'AI ASSISTANT · ONLINE', button:'Открыть Жмыха', ready:true, art:'core'},
-    {title:'Музыкальные открытия', description:'Исследуй новые звучания, находи неожиданных исполнителей и открывай музыку, которая попадает точно в настроение.', state:'MODULE 02 · COMING SOON', button:'Скоро', ready:false, art:'discovery'},
-    {title:'Музыкальная аналитика', description:'Твоя музыкальная карта: любимые жанры, исполнители, привычки прослушивания и интересные закономерности.', state:'MODULE 03 · COMING SOON', button:'Скоро', ready:false, art:'analytics'}
+    {title:'Жмых AI', description:'Твой музыкальный интеллект. Общайся, задавай вопросы, открывай новую музыку и собирай идеи в одном месте.', state:'AI ASSISTANT · ONLINE', button:'Открыть Жмыха', ready:true},
+    {title:'Музыкальные открытия', description:'Исследуй новые звучания, находи неожиданных исполнителей и открывай музыку, которая попадает точно в настроение.', state:'MODULE 02 · COMING SOON', button:'Скоро', ready:false},
+    {title:'Музыкальная аналитика', description:'Твоя музыкальная карта: любимые жанры, исполнители, привычки прослушивания и интересные закономерности.', state:'MODULE 03 · COMING SOON', button:'Скоро', ready:false}
 ];
-const moduleCard = document.getElementById('moduleCard');
-const moduleArt = document.getElementById('moduleArt');
+const moduleCard = document.getElementById('moduleDetail');
 const moduleTitle = document.getElementById('moduleTitle');
 const moduleDescription = document.getElementById('moduleDescription');
 const moduleState = document.getElementById('moduleState');
@@ -1004,22 +1064,15 @@ const moduleIndex = document.getElementById('moduleIndex');
 const moduleOpen = document.getElementById('moduleOpen');
 const moduleCounter = document.getElementById('moduleCounter');
 const moduleDots = [...document.querySelectorAll('.module-dot')];
+const moduleNodes = [...document.querySelectorAll('.module-node')];
+const moduleMap = document.getElementById('moduleMap');
 const modulePrev = document.getElementById('modulePrev');
 const moduleNext = document.getElementById('moduleNext');
-const moduleCanvas = document.getElementById('moduleParticles');
-const moduleCtx = moduleCanvas.getContext('2d');
 let activeModule = 0;
 let moduleBusy = false;
-let dissolveFrame = 0;
 
-function renderModule(index, entering=false, enteringFrom='right') {
+function renderModule(index) {
     const item = moduleData[index];
-    moduleArt.className = item.art === 'core'
-        ? 'module-art modul1-art'
-        : `module-art coming-art ${item.art}-art`;
-    moduleArt.innerHTML = item.art === 'core'
-        ? ''
-        : `<span class="coming-symbol">${item.art === 'discovery' ? '✳' : '⌁'}</span>`;
     moduleTitle.textContent = item.title;
     moduleDescription.textContent = item.description;
     moduleState.textContent = item.state;
@@ -1028,109 +1081,46 @@ function renderModule(index, entering=false, enteringFrom='right') {
     moduleOpen.textContent = item.button;
     moduleOpen.disabled = !item.ready;
     moduleDots.forEach((dot,i) => dot.classList.toggle('active', i===index));
-    if (entering) {
-        moduleCard.classList.remove('is-leaving-left','is-leaving-right','is-entering-from-left','is-entering-from-right');
-        void moduleCard.offsetWidth;
-        moduleCard.classList.add(enteringFrom === 'right' ? 'is-entering-from-right' : 'is-entering-from-left');
-        setTimeout(() => moduleCard.classList.remove('is-entering-from-left','is-entering-from-right'), 950);
-    }
-}
-
-function resizeModuleCanvas() {
-    const rect = document.getElementById('moduleStage').getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    moduleCanvas.width = Math.round(rect.width*dpr);
-    moduleCanvas.height = Math.round(rect.height*dpr);
-    moduleCanvas.style.width = rect.width+'px';
-    moduleCanvas.style.height = rect.height+'px';
-    moduleCtx.setTransform(dpr,0,0,dpr,0,0);
-}
-
-const moduleParticleImage = new Image();
-moduleParticleImage.src = './modul1.webp';
-
-function makeTerminalParticlePoints(stageRect, artRect) {
-    const points = [];
-    const left = artRect.left - stageRect.left;
-    const top = artRect.top - stageRect.top;
-    const fitSize = Math.min(artRect.width, artRect.height);
-    const drawLeft = left + (artRect.width - fitSize) / 2;
-    const drawTop = top + (artRect.height - fitSize) / 2;
-
-    if (moduleParticleImage.complete && moduleParticleImage.naturalWidth) {
-        const sampleSize = 190;
-        const sampleCanvas = document.createElement('canvas');
-        sampleCanvas.width = sampleSize;
-        sampleCanvas.height = sampleSize;
-        const sampleCtx = sampleCanvas.getContext('2d', {willReadFrequently:true});
-        sampleCtx.drawImage(moduleParticleImage, 0, 0, sampleSize, sampleSize);
-        const pixels = sampleCtx.getImageData(0, 0, sampleSize, sampleSize).data;
-        const candidates = [];
-        for (let y = 0; y < sampleSize; y += 2) {
-            for (let x = 0; x < sampleSize; x += 2) {
-                const i = (y * sampleSize + x) * 4;
-                const brightness = (pixels[i] + pixels[i+1] + pixels[i+2]) / 3;
-                if (brightness > 58 && Math.random() < Math.min(.96, .28 + brightness / 330)) {
-                    candidates.push({x:drawLeft+(x/sampleSize)*fitSize,y:drawTop+(y/sampleSize)*fitSize,bright:brightness/255});
-                }
-            }
-        }
-        for (let i=candidates.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [candidates[i],candidates[j]]=[candidates[j],candidates[i]]; }
-        for (const p of candidates.slice(0,1050)) points.push(p);
-    }
-    // Orbital sparks trace an ellipse around the terminal, so the cloud is never a rectangular grid.
-    for (let i=0;i<125;i++) {
-        const angle=Math.random()*Math.PI*2, radius=fitSize*(.34+Math.random()*.19);
-        points.push({x:left+artRect.width/2+Math.cos(angle)*radius,y:top+artRect.height/2+Math.sin(angle)*radius*.43,bright:.55+Math.random()*.45});
-    }
-    return points;
-}
-
-function burstModuleParticles(direction, done) {
-    cancelAnimationFrame(dissolveFrame);
-    resizeModuleCanvas();
-    const stageRect=document.getElementById('moduleStage').getBoundingClientRect();
-    const artRect=moduleArt.getBoundingClientRect();
-    const stageW=stageRect.width, stageH=stageRect.height;
-    let points=activeModule===0?makeTerminalParticlePoints(stageRect,artRect):[];
-    if (!points.length) {
-        const cx=artRect.left-stageRect.left+artRect.width/2, cy=artRect.top-stageRect.top+artRect.height/2;
-        for(let i=0;i<720;i++){const a=Math.random()*Math.PI*2,r=20+Math.random()*Math.min(artRect.width,artRect.height)*.46;points.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.48,bright:.35+Math.random()*.65});}
-    }
-    const target={x:direction>0?stageW*.91:stageW*.09,y:stageH*.49};
-    const particles=points.map(p=>{const dx=target.x-p.x,dy=target.y-p.y;return{x:p.x,y:p.y,cx:p.x+dx*(.36+Math.random()*.12),cy:p.y+(Math.random()-.5)*Math.min(250,stageH*.58),tx:target.x+(Math.random()-.5)*7,ty:target.y+(Math.random()-.5)*7,phase:Math.random()*Math.PI*2,swirl:(Math.random()-.5)*42,radius:.55+Math.random()*1.45,alpha:.48+p.bright*.52,bright:p.bright};});
-    const start=performance.now(), duration=1320;
-    function frame(now){
-        const t=Math.min(1,(now-start)/duration), eased=1-Math.pow(1-t,2.35);
-        moduleCtx.clearRect(0,0,stageW,stageH);
-        if(t<.92){moduleCtx.save();moduleCtx.globalAlpha=(1-t)*.22;moduleCtx.strokeStyle='#fff';moduleCtx.lineWidth=1;moduleCtx.shadowBlur=13;moduleCtx.shadowColor='#fff';moduleCtx.beginPath();moduleCtx.moveTo(direction>0?stageW*.12:stageW*.88,target.y);moduleCtx.quadraticCurveTo(stageW*.5,target.y+direction*36,target.x,target.y);moduleCtx.stroke();moduleCtx.restore();}
-        for(const p of particles){
-            const inv=1-eased,bx=inv*inv*p.x+2*inv*eased*p.cx+eased*eased*p.tx,by=inv*inv*p.y+2*inv*eased*p.cy+eased*eased*p.ty;
-            const swirlFade=Math.pow(1-t,1.15),angle=p.phase+t*10,x=bx+Math.cos(angle)*p.swirl*swirlFade,y=by+Math.sin(angle)*p.swirl*.62*swirlFade;
-            const alpha=p.alpha*Math.pow(1-t,.88),r=p.radius*(.92-t*.38);
-            moduleCtx.beginPath();moduleCtx.arc(x,y,Math.max(.25,r),0,Math.PI*2);moduleCtx.fillStyle=`rgba(255,255,255,${Math.max(0,alpha)})`;moduleCtx.shadowBlur=p.bright>.72?8:2;moduleCtx.shadowColor='rgba(255,255,255,.8)';moduleCtx.fill();
-        }
-        const pulse=Math.sin(Math.min(1,t*1.4)*Math.PI);moduleCtx.save();moduleCtx.globalAlpha=t>.72?(t-.72)/.28:.18+pulse*.32;moduleCtx.fillStyle='#fff';moduleCtx.shadowBlur=18+pulse*24;moduleCtx.shadowColor='#fff';moduleCtx.beginPath();moduleCtx.arc(target.x,target.y,1.5+pulse*3.5,0,Math.PI*2);moduleCtx.fill();moduleCtx.restore();
-        if(t<1)dissolveFrame=requestAnimationFrame(frame);else{moduleCtx.clearRect(0,0,stageW,stageH);done();}
-    }
-    dissolveFrame=requestAnimationFrame(frame);
-}
-function changeModule(nextIndex) {
-    if (moduleBusy || nextIndex===activeModule) return;
-    moduleBusy=true; modulePrev.disabled=true; moduleNext.disabled=true;
-    const direction = nextIndex > activeModule ? 1 : -1;
-    const leavingClass = direction > 0 ? 'is-leaving-left' : 'is-leaving-right';
-    const enteringFrom = direction > 0 ? 'right' : 'left';
-    moduleCard.classList.add(leavingClass);
-    burstModuleParticles(direction, () => {
-        activeModule=(nextIndex+moduleData.length)%moduleData.length;
-        renderModule(activeModule,true,enteringFrom);
-        moduleBusy=false; modulePrev.disabled=false; moduleNext.disabled=false;
+    moduleNodes.forEach((node,i) => {
+        node.classList.toggle('active', i===index);
+        node.setAttribute('aria-current', i===index ? 'step' : 'false');
     });
 }
+
+function changeModule(nextIndex) {
+    if (moduleBusy || nextIndex === activeModule) return;
+    moduleBusy = true;
+    modulePrev.disabled = true;
+    moduleNext.disabled = true;
+
+    const direction = nextIndex > activeModule ? 1 : -1;
+    moduleCard.classList.add('is-switching');
+    moduleMap.classList.remove('is-flowing');
+    void moduleMap.offsetWidth;
+
+    // Animate the route's signal from the current node to the selected node.
+    const route = document.getElementById('routeFlow');
+    if (route) {
+        route.style.strokeDasharray = direction > 0 ? '2 12' : '2 12';
+        route.style.strokeDashoffset = direction > 0 ? '110' : '-110';
+    }
+    moduleMap.classList.add('is-flowing');
+
+    window.setTimeout(() => {
+        activeModule = (nextIndex + moduleData.length) % moduleData.length;
+        renderModule(activeModule);
+        moduleCard.classList.remove('is-switching');
+        moduleMap.classList.remove('is-flowing');
+        moduleBusy = false;
+        modulePrev.disabled = false;
+        moduleNext.disabled = false;
+    }, 430);
+}
+
 modulePrev.addEventListener('click',()=>changeModule((activeModule-1+moduleData.length)%moduleData.length));
 moduleNext.addEventListener('click',()=>changeModule((activeModule+1)%moduleData.length));
 moduleDots.forEach((dot,i)=>dot.addEventListener('click',()=>changeModule(i)));
+moduleNodes.forEach((node,i)=>node.addEventListener('click',()=>changeModule(i)));
 document.addEventListener('keydown',event=>{
     if (!mainScreen.classList.contains('visible') || overlay.classList.contains('active')) return;
     if (event.key==='ArrowLeft') changeModule((activeModule-1+moduleData.length)%moduleData.length);
@@ -1142,9 +1132,7 @@ moduleOpen.addEventListener('click',()=>{
     zhmykhInput.focus();
     zhmykhPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-window.addEventListener('resize',()=>{ if (!moduleBusy) resizeModuleCanvas(); });
 renderModule(0);
-setTimeout(resizeModuleCanvas,100);
 
 /* ZHMYKH AI TEST CHAT */
 const zhmykhLaunch = document.getElementById('zhmykhLaunch');

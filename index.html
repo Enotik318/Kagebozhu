@@ -1749,13 +1749,10 @@ function base64url(buffer) {
 
 async function startSpotifyLogin() {
     try {
-        loginButton.disabled = true;
-        loginButton.textContent = 'Подключение...';
-        loginError.classList.remove('visible');
-
+        // Авторизация запускается только при входе в модуль Жмыха.
+        sessionStorage.setItem('zhmykh_auth_pending', '1');
         const verifier = randomString(64);
         const challenge = base64url(await sha256(verifier));
-
         sessionStorage.setItem('spotify_verifier', verifier);
 
         const params = new URLSearchParams({
@@ -1764,16 +1761,13 @@ async function startSpotifyLogin() {
             redirect_uri: REDIRECT_URI,
             code_challenge_method: 'S256',
             code_challenge: challenge,
-            scope: SCOPES
+            scope: SCOPES,
+            show_dialog: 'true'
         });
-
-        window.location.href =
-            'https://accounts.spotify.com/authorize?' + params.toString();
-
+        window.location.href = 'https://accounts.spotify.com/authorize?' + params.toString();
     } catch (error) {
-        showError('Не удалось начать авторизацию. Проверь подключение.');
-        loginButton.disabled = false;
-        loginButton.textContent = 'Войти через Spotify';
+        console.error('Spotify authorization start failed:', error);
+        document.getElementById('zhmykhSidebarSyncState').textContent = 'НЕ УДАЛОСЬ НАЧАТЬ ВХОД SPOTIFY';
     }
 }
 
@@ -1783,8 +1777,13 @@ async function handleSpotifyCallback() {
     const error = params.get('error');
 
     if (error) {
-        showError('Вход через Spotify был отменён.');
+        const pending = sessionStorage.getItem('zhmykh_auth_pending') === '1';
+        sessionStorage.removeItem('zhmykh_auth_pending');
         cleanUrl();
+        if (pending) {
+            openZhmykhPage();
+            document.getElementById('zhmykhSidebarSyncState').textContent = 'ДОСТУП НЕ ПОДТВЕРЖДЁН · НАЖМИ СИНХРОНИЗАЦИЮ ДЛЯ ПОВТОРА';
+        }
         return;
     }
 
@@ -1797,9 +1796,6 @@ async function handleSpotifyCallback() {
         cleanUrl();
         return;
     }
-
-    loginButton.disabled = true;
-    loginButton.textContent = 'Загрузка профиля...';
 
     try {
         const response = await fetch('https://accounts.spotify.com/api/token', {
@@ -1827,15 +1823,17 @@ async function handleSpotifyCallback() {
         }
 
         sessionStorage.removeItem('spotify_verifier');
+        sessionStorage.removeItem('zhmykh_auth_pending');
         cleanUrl();
 
         await loadSpotifyProfile(tokens.access_token);
 
     } catch (error) {
-        showError('Не удалось войти: ' + error.message);
-        loginButton.disabled = false;
-        loginButton.textContent = 'Войти через Spotify';
+        sessionStorage.removeItem('zhmykh_auth_pending');
         cleanUrl();
+        console.error('Spotify callback failed:', error);
+        openZhmykhPage();
+        document.getElementById('zhmykhSidebarSyncState').textContent = 'ОШИБКА ВХОДА: ' + error.message;
     }
 }
 
@@ -1851,7 +1849,11 @@ async function loadSpotifyProfile(token) {
     const user = await response.json();
 
     sessionStorage.setItem('spotify_profile', JSON.stringify(user));
-    enterSite(user);
+    const name=user.display_name||'Spotify';
+    document.getElementById('zhmykhSidebarSyncState').textContent=`SPOTIFY · ${name.toUpperCase()}`;
+    setSpotifyHubStatus('АККАУНТ ПОДКЛЮЧЁН · ГОТОВ К СИНХРОНИЗАЦИИ');
+    openZhmykhPage();
+    await syncSpotifyProfile();
 }
 
 
@@ -2170,15 +2172,20 @@ function openPlaylistChooser(){
     if(!spotifySnapshot.playlists.length){document.getElementById('playlistChooserStatus').textContent='СНАЧАЛА СИНХРОНИЗИРУЙ SPOTIFY';}
 }
 document.getElementById('zhmykhSidebarSync').addEventListener('click',async()=>{
+    if(!spotifyToken()){
+        await startSpotifyLogin();
+        return;
+    }
     document.getElementById('zhmykhSidebarSyncState').textContent='СИНХРОНИЗАЦИЯ…';
     try{await syncSpotifyProfile();document.getElementById('zhmykhSidebarSyncState').textContent=document.getElementById('spotifyHubState').textContent;renderPlaylistChooser();}
-    catch(e){document.getElementById('zhmykhSidebarSyncState').textContent='ОШИБКА СИНХРОНИЗАЦИИ';}
+    catch(e){document.getElementById('zhmykhSidebarSyncState').textContent='ОШИБКА: '+e.message;}
 });
 document.getElementById('zhmykhSidebarAnalyze').addEventListener('click',openPlaylistChooser);
 document.getElementById('playlistChooserSync').addEventListener('click',async()=>{
+    if(!spotifyToken()){closePlaylistChooser();await startSpotifyLogin();return;}
     document.getElementById('playlistChooserStatus').textContent='СИНХРОНИЗАЦИЯ SPOTIFY…';
-    await syncSpotifyProfile();renderPlaylistChooser();
-    document.getElementById('playlistChooserStatus').textContent='ВЫБЕРИ ПЛЕЙЛИСТ ДЛЯ АНАЛИЗА';
+    try{await syncSpotifyProfile();renderPlaylistChooser();document.getElementById('playlistChooserStatus').textContent='ВЫБЕРИ ПЛЕЙЛИСТ ДЛЯ АНАЛИЗА';}
+    catch(e){document.getElementById('playlistChooserStatus').textContent='ОШИБКА: '+e.message;}
 });
 document.getElementById('playlistChooserClose').addEventListener('click',closePlaylistChooser);
 playlistChooser.querySelectorAll('[data-close-playlist]').forEach(el=>el.addEventListener('click',closePlaylistChooser));
@@ -2317,7 +2324,8 @@ projectFolders.forEach((folder, index) => {
             document.body.classList.remove('module-switching');
             projectFolders.forEach(item => item.classList.remove('is-entering'));
             if (folder.dataset.module === 'zhmykh') {
-                openZhmykhPage();
+                if (spotifyToken()) openZhmykhPage();
+                else startSpotifyLogin();
                 return;
             }
             openProjectPreview(folder);
@@ -2433,10 +2441,14 @@ zhmykhForm.addEventListener('submit', async event => {
 
 /* START */
 
-loginButton.addEventListener('click', startSpotifyLogin);
+loginButton.addEventListener('click', event => event.preventDefault());
+handleSpotifyCallback().catch(error=>{
+    console.error('Spotify callback:',error);
+    document.getElementById('zhmykhSidebarSyncState').textContent='ОШИБКА ВХОДА SPOTIFY';
+});
 
-// ВРЕМЕННЫЙ РЕЖИМ БЕЗ ВХОДА: главная открывается сразу.
-// Spotify OAuth и профильный код сохранены для будущего подключения.
+// KAGEBOZHU remains open without authentication. Spotify login is scoped to Zhmykh.
+document.getElementById('zhmykhSidebarSyncState').textContent=spotifyToken()?'SPOTIFY · ПОДКЛЮЧЁН':'SPOTIFY НЕ ПОДКЛЮЧЁН';
 mainScreen.classList.add('visible');
 </script>
 </body>

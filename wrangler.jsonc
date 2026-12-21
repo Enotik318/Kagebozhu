@@ -1,10 +1,17 @@
+
 {
-    "name": "www",
+  "name": "www",
   "main": "server.js",
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PLAYLISTS",
+      "id": "0658462e228d428289c88ca13c96d732"
+    }
+  ]
 }

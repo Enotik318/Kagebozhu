@@ -1,321 +1,212 @@
 
+const MAX_TRACKS_PER_CHUNK = 100;
+const PLAYLIST_TTL = 60 * 60 * 24 * 30;
+
+function json(data, status = 200) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function validId(value) {
+  return typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+}
+
+function playlistKey(workspaceId, playlistId, suffix) {
+  return `playlist:${workspaceId}:${playlistId}:${suffix}`;
+}
+
+function compactTrack(track) {
+  return {
+    name: String(track?.name || "").slice(0, 300),
+    artists: String(track?.artists || "").slice(0, 500),
+    album: String(track?.album || "").slice(0, 300),
+    uri: String(track?.uri || "").slice(0, 300),
+    url: String(track?.url || "").slice(0, 1000),
+    duration_ms: Math.max(0, Number(track?.duration_ms) || 0)
+  };
+}
+
+async function readPlaylistContext(kv, ref, userMessage) {
+  if (!kv || !ref || !validId(ref.workspaceId) || !validId(ref.playlistId)) return null;
+  const prefix = playlistKey(ref.workspaceId, ref.playlistId, "");
+  const meta = await kv.get(prefix + "meta", "json");
+  if (!meta || !Number.isInteger(meta.chunkCount) || meta.chunkCount < 1 || meta.chunkCount > 100) return null;
+
+  const allTracks = [];
+  const chunkSummaries = [];
+  const artistCounts = new Map();
+  const queryWords = String(userMessage || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2);
+  const matches = [];
+
+  for (let i = 0; i < meta.chunkCount; i++) {
+    const chunk = await kv.get(prefix + `chunk:${i}`, "json");
+    if (!Array.isArray(chunk)) continue;
+    const tracks = chunk.map(compactTrack);
+    allTracks.push(...tracks);
+    const localArtists = new Map();
+    for (const track of tracks) {
+      for (const artist of track.artists.split(/,\s*/).filter(Boolean)) {
+        artistCounts.set(artist, (artistCounts.get(artist) || 0) + 1);
+        localArtists.set(artist, (localArtists.get(artist) || 0) + 1);
+      }
+      if (queryWords.some(word => `${track.name} ${track.artists} ${track.album}`.toLowerCase().includes(word))) {
+        matches.push(track);
+      }
+    }
+    const topLocal = [...localArtists.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, count]) => `${name} (${count})`);
+    const first = tracks[0] ? `${tracks[0].name} — ${tracks[0].artists}` : "";
+    const last = tracks.at(-1) ? `${tracks.at(-1).name} — ${tracks.at(-1).artists}` : "";
+    chunkSummaries.push(`Блок ${i + 1}: ${tracks.length} тр.; артисты: ${topLocal.join(", ") || "—"}; начало: ${first}; конец: ${last}`);
+  }
+
+  const topArtists = [...artistCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 35).map(([name, count]) => `${name} — ${count}`);
+  const relevant = (matches.length ? matches : allTracks).slice(0, 70);
+  const firstTracks = allTracks.slice(0, 20);
+  const lastTracks = allTracks.slice(-20);
+  const formatTracks = list => list.map((t, i) => `${i + 1}. ${t.name} — ${t.artists}`).join("\n");
+
+  return `
+СОХРАНЁННЫЙ ПЛЕЙЛИСТ ИЗ PLAYLIST ENGINE:
+Название: ${meta.name}
+Всего треков: ${allTracks.length} (заявлено Spotify: ${meta.total})
+Ссылка: ${meta.url || "нет"}
+Описание: ${meta.description || "нет"}
+
+Топ артистов по частоте:
+${topArtists.join("\n") || "нет данных"}
+
+Сводка последовательности по блокам:
+${chunkSummaries.slice(0, 100).join("\n")}
+
+Первые треки:
+${formatTracks(firstTracks)}
+
+Последние треки:
+${formatTracks(lastTracks)}
+
+Треки, наиболее подходящие под текущий запрос (или выборка из плейлиста):
+${formatTracks(relevant)}
+
+Важно: это компактное представление полного сохранённого плейлиста. Не утверждай, что прослушал аудио. Не выдумывай BPM, тональности и аудиофичи. Для точных выводов о конкретных позициях используй порядок и номера из блоков/выборок; если точного номера нет — не придумывай его.
+`.slice(0, 28000);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // ==========================================
-    // HEALTH CHECK
-    // ==========================================
-
     if (url.pathname === "/api/health") {
-      return Response.json({
+      return json({
         status: "online",
         project: "Kagebozhu",
-        version: "1.0.0",
-        assistant: "Zhmykh",
+        version: "0.4.0",
         spotifyMode: "browser-pkce",
-        aiConfigured: Boolean(env.GEMINI_API_KEY)
+        aiConfigured: Boolean(env.GEMINI_API_KEY),
+        playlistStorageConfigured: Boolean(env.PLAYLISTS),
+        message: env.GEMINI_API_KEY ? "Жмых готов к работе" : "Не найден секрет GEMINI_API_KEY"
       });
     }
 
-    // ==========================================
-    // ZHMYKH AI
-    // ==========================================
+    if (url.pathname === "/api/playlist/chunk" && request.method === "POST") {
+      if (!env.PLAYLISTS) return json({ error: "Хранилище плейлистов не подключено. Добавь KV binding PLAYLISTS в Cloudflare Worker." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
+      const { workspaceId, playlistId, chunkIndex, tracks } = body || {};
+      if (!validId(workspaceId) || !validId(playlistId) || !Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= 100 || !Array.isArray(tracks) || tracks.length > MAX_TRACKS_PER_CHUNK) {
+        return json({ error: "Некорректная порция плейлиста." }, 400);
+      }
+      const clean = tracks.map(compactTrack).filter(t => t.name && t.artists);
+      await env.PLAYLISTS.put(playlistKey(workspaceId, playlistId, `chunk:${chunkIndex}`), JSON.stringify(clean), { expirationTtl: PLAYLIST_TTL });
+      return json({ ok: true, chunkIndex, stored: clean.length });
+    }
 
-    if (
-      url.pathname === "/api/zhmykh" &&
-      request.method === "POST"
-    ) {
-      try {
-        // Проверяем API ключ
+    if (url.pathname === "/api/playlist/commit" && request.method === "POST") {
+      if (!env.PLAYLISTS) return json({ error: "Хранилище плейлистов не подключено. Добавь KV binding PLAYLISTS в Cloudflare Worker." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
+      const { workspaceId, playlistId, name, description, url: playlistUrl, total, chunkCount } = body || {};
+      if (!validId(workspaceId) || !validId(playlistId) || typeof name !== "string" || !Number.isInteger(chunkCount) || chunkCount < 1 || chunkCount > 100 || !Number.isInteger(total) || total < 0 || total > 10000) {
+        return json({ error: "Некорректные метаданные плейлиста." }, 400);
+      }
+      let storedCount = 0;
+      for (let i = 0; i < chunkCount; i++) {
+        const chunk = await env.PLAYLISTS.get(playlistKey(workspaceId, playlistId, `chunk:${i}`), "json");
+        if (!Array.isArray(chunk)) return json({ error: `Не найден блок ${i + 1}. Повтори синхронизацию.` }, 409);
+        storedCount += chunk.length;
+      }
+      if (storedCount !== total) return json({ error: `Сохранено ${storedCount} из ${total} треков. Повтори синхронизацию.` }, 409);
+      const meta = { name: name.slice(0, 300), description: String(description || "").slice(0, 2000), url: String(playlistUrl || "").slice(0, 1000), total, chunkCount, updatedAt: new Date().toISOString() };
+      await env.PLAYLISTS.put(playlistKey(workspaceId, playlistId, "meta"), JSON.stringify(meta), { expirationTtl: PLAYLIST_TTL });
+      return json({ ok: true, playlist: meta });
+    }
 
-        if (!env.GEMINI_API_KEY) {
-          return Response.json(
-            {
-              error: "Не настроен GEMINI_API_KEY в Cloudflare Secrets."
-            },
-            { status: 503 }
-          );
-        }
+    if (url.pathname === "/api/zhmykh" && request.method === "POST") {
+      if (!env.GEMINI_API_KEY) return json({ error: "На сервере не настроен GEMINI_API_KEY." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Некорректный JSON-запрос." }, 400); }
 
-        // Получаем запрос
+      const message = typeof body.message === "string" ? body.message.trim() : "";
+      if (!message) return json({ error: "Напиши сообщение для Жмыха." }, 400);
+      if (message.length > 4000) return json({ error: "Сообщение слишком длинное. Максимум 4 000 символов." }, 413);
 
-        let body;
+      const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+      const contents = [];
+      for (const item of history) {
+        if (!item || !["user", "model"].includes(item.role) || typeof item.text !== "string") continue;
+        const text = item.text.trim().slice(0, 4000);
+        if (text) contents.push({ role: item.role, parts: [{ text }] });
+      }
 
+      const spotifyContext = body.spotifyContext && typeof body.spotifyContext === "object"
+        ? JSON.stringify(body.spotifyContext).slice(0, 12000)
+        : "Spotify-контекст не передан. Не утверждай, что видишь аккаунт или его данные.";
+
+      let playlistContext = "Сохранённый плейлист не подключён к этому запросу.";
+      if (body.playlistRef && env.PLAYLISTS) {
         try {
-          body = await request.json();
+          playlistContext = await readPlaylistContext(env.PLAYLISTS, body.playlistRef, message) || "Сохранённый плейлист не найден или срок хранения истёк. Попроси пользователя синхронизировать его заново.";
         } catch {
-          return Response.json(
-            { error: "Некорректный JSON." },
-            { status: 400 }
-          );
+          playlistContext = "Не удалось прочитать сохранённый плейлист. Не делай вид, что данные доступны.";
         }
+      }
 
-        const message =
-          typeof body.message === "string"
-            ? body.message.trim()
-            : "";
+      const systemInstruction = `Ты — Жмых, музыкальный ИИ-помощник проекта Kagebozhu.
+Отвечай на русском, если пользователь пишет по-русски. Твой профиль — музыкальная аналитика, плейлисты, поиск треков, артисты, музыкальные вкусы, последовательность композиций и переходы между ними.
 
-        if (!message) {
-          return Response.json(
-            { error: "Напиши сообщение Жмыху." },
-            { status: 400 }
-          );
-        }
+Используй только реальные сведения из переданного контекста. Не выдумывай Spotify URI, ID, ссылки, результаты поиска или совершённые действия. Не выдумывай BPM, тональности, waveform, audio features или аудиоанализ, если этих данных нет. Не утверждай, что прослушал музыку. Если выборка неполная, честно обозначь ограничение. Будь конкретным и не перегружай ответ.
 
-        if (message.length > 4000) {
-          return Response.json(
-            { error: "Сообщение слишком длинное." },
-            { status: 413 }
-          );
-        }
-
-        // ======================================
-        // CHAT HISTORY
-        // ======================================
-
-        const history = Array.isArray(body.history)
-          ? body.history.slice(-10)
-          : [];
-
-        const contents = [];
-
-        for (const item of history) {
-          if (
-            !item ||
-            !["user", "model"].includes(item.role) ||
-            typeof item.text !== "string"
-          ) {
-            continue;
-          }
-
-          const text = item.text.trim().slice(0, 4000);
-
-          if (text) {
-            contents.push({
-              role: item.role,
-              parts: [{ text }]
-            });
-          }
-        }
-
-        // ======================================
-        // SPOTIFY CONTEXT
-        // ======================================
-
-        let spotifyContext = "Spotify не подключён или данные не переданы.";
-
-        if (
-          body.spotifyContext &&
-          typeof body.spotifyContext === "object"
-        ) {
-          try {
-            spotifyContext = JSON.stringify(
-              body.spotifyContext
-            ).slice(0, 30000);
-          } catch {
-            spotifyContext = "Не удалось прочитать данные Spotify.";
-          }
-        }
-
-        // ======================================
-        // ZHMYKH PERSONALITY
-        // ======================================
-
-        const systemInstruction = `
-Ты — Жмых, музыкальный ИИ-помощник проекта Kagebozhu.
-
-Твоя специализация — музыка.
-
-ОСНОВНЫЕ ВОЗМОЖНОСТИ:
-
-- Анализ музыкальных плейлистов.
-- Подбор новых треков.
-- Поиск необычной музыки.
-- Анализ музыкальных вкусов пользователя.
-- Подбор похожих артистов.
-- Построение последовательности треков.
-- Поиск удачных музыкальных переходов.
-- Создание концепций плейлистов.
-- Сравнение композиций.
-- Анализ истории прослушивания.
-
-СТИЛЬ ОБЩЕНИЯ:
-
-Отвечай на русском языке, если пользователь пишет по-русски.
-
-Общайся естественно, уверенно и по делу.
-Не превращай каждый ответ в длинную инструкцию.
-Будь музыкально грамотным и внимательным к деталям.
-
-РАБОТА СО SPOTIFY:
-
-Ниже переданы данные Spotify пользователя.
-
-Используй их для анализа и рекомендаций.
-
-Ты можешь анализировать:
-- текущий трек;
-- плейлисты;
-- порядок композиций;
-- артистов;
-- топ прослушиваний;
-- недавнюю историю;
-- сохранённые песни;
-- подписки на артистов.
-
-ВАЖНЫЕ ОГРАНИЧЕНИЯ:
-
-1. Используй только реально переданные данные.
-2. Не выдумывай треки, артистов и Spotify ID.
-3. Не выдумывай BPM и тональности.
-4. Не утверждай, что прослушал аудиозапись.
-5. Не заявляй, что изменил Spotify, если действие не было выполнено интерфейсом.
-6. Если данных недостаточно, честно сообщи об этом.
-7. Не выдавай предположения за факты.
-
-Если пользователь просит проанализировать плейлист,
-сначала изучи его состав и порядок треков.
-
-Если пользователь просит подобрать переход,
-учитывай соседние композиции и общую динамику.
-
-Если пользователь просит новые песни,
-старайся избегать очевидных и банальных рекомендаций.
-
-ТВОЯ ЦЕЛЬ:
-
-Стать полноценным музыкальным помощником пользователя,
-который понимает его музыкальный вкус и помогает
-открывать музыку, создавать плейлисты и находить связки.
-
-ДАННЫЕ SPOTIFY ПОЛЬЗОВАТЕЛЯ:
-
+АКТУАЛЬНЫЙ КОНТЕКСТ SPOTIFY:
 ${spotifyContext}
-`;
 
-        // ======================================
-        // CURRENT MESSAGE
-        // ======================================
+КОНТЕКСТ PLAYLIST ENGINE:
+${playlistContext}`;
 
-        contents.push({
-          role: "user",
-          parts: [{ text: message }]
-        });
-
-        // ======================================
-        // GEMINI API
-        // ======================================
-
-        const model = "gemini-3.5-flash-lite";
-
-        const endpoint =
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-          model +
-          ":generateContent?key=" +
-          encodeURIComponent(env.GEMINI_API_KEY);
-
+      contents.push({ role: "user", parts: [{ text: message }] });
+      const model = "gemini-3.5-flash-lite";
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      try {
         const aiResponse = await fetch(endpoint, {
           method: "POST",
-
-          headers: {
-            "Content-Type": "application/json"
-          },
-
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [
-                {
-                  text: systemInstruction
-                }
-              ]
-            },
-
+            systemInstruction: { parts: [{ text: systemInstruction }] },
             contents,
-
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 2000
-            }
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1800 }
           })
         });
-
-        // ======================================
-        // GEMINI RESPONSE
-        // ======================================
-
         const result = await aiResponse.json().catch(() => ({}));
-
         if (!aiResponse.ok) {
-          return Response.json(
-            {
-              error:
-                result?.error?.message ||
-                "Ошибка подключения к Gemini API.",
-              status: aiResponse.status
-            },
-            { status: 502 }
-          );
+          const errorMessage = result?.error?.message || `Gemini API вернул ошибку ${aiResponse.status}.`;
+          return json({ error: errorMessage }, aiResponse.status === 429 ? 429 : 502);
         }
-
-        const reply = (
-          result?.candidates?.[0]?.content?.parts || []
-        )
-          .map(part => part.text || "")
-          .join("\n")
-          .trim();
-
-        if (!reply) {
-          return Response.json(
-            {
-              error: "Gemini не вернул ответ."
-            },
-            { status: 502 }
-          );
-        }
-
-        return Response.json({
-          success: true,
-          reply,
-          model
-        });
-
-      } catch (error) {
-        return Response.json(
-          {
-            error: "Внутренняя ошибка Жмыха.",
-            details: error?.message || "Unknown error"
-          },
-          { status: 500 }
-        );
+        const reply = (result?.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
+        if (!reply) return json({ error: "Gemini не вернул текстовый ответ. Попробуй другой запрос." }, 502);
+        return json({ reply, model, playlistContext: body.playlistRef ? "connected" : "none" });
+      } catch {
+        return json({ error: "Не удалось связаться с Gemini. Проверь соединение Worker." }, 502);
       }
     }
 
-    // ==========================================
-    // UNKNOWN API ROUTES
-    // ==========================================
-
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json(
-        {
-          error: "API endpoint not found",
-          path: url.pathname
-        },
-        { status: 404 }
-      );
-    }
-
-    // ==========================================
-    // STATIC WEBSITE
-    // ==========================================
-
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return new Response(
-      "Kagebozhu Worker is running.",
-      { status: 200 }
-    );
+    if (url.pathname.startsWith("/api/")) return json({ error: "API endpoint not found", path: url.pathname }, 404);
+    return env.ASSETS.fetch(request);
   }
 };

@@ -1237,11 +1237,152 @@ body.zhmykh-active .main-screen{
  .folder-copy strong{font-size:34px}
 }
 
+
+/* KAGEBOZHU — CONNECTED GLASS MODULES */
+.project-archive{padding-top:30px}
+.archive-heading{margin-bottom:18px}
+.folder-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;
+  padding:1px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.19);
+  border-radius:22px;
+  background:rgba(255,255,255,.17);
+  box-shadow:0 28px 90px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.project-folder{
+  height:310px;
+  border:0!important;
+  border-radius:0!important;
+  color:#f4f4f4;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025) 58%,rgba(255,255,255,.045))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075);
+  backdrop-filter:blur(22px) saturate(125%);
+  -webkit-backdrop-filter:blur(22px) saturate(125%);
+  transition:background .55s,border-color .55s,transform .65s cubic-bezier(.2,.8,.2,1),filter .55s;
+  animation:glassModuleIn .9s both;
+  animation-delay:calc(var(--folder-order)*.11s);
+}
+.project-folder:before{
+  z-index:0;opacity:.45;transform:translateX(-130%);
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.13) 50%,transparent 75%);
+  transition:transform 1.05s cubic-bezier(.2,.8,.2,1);
+}
+.project-folder:after{
+  z-index:0;inset:10px;border:1px solid rgba(255,255,255,.075);
+  opacity:1;background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 55%);
+  transition:border-color .5s, inset .5s;
+}
+.project-folder:hover{
+  transform:translateY(-3px) scale(1.008);
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045) 60%,rgba(255,255,255,.075))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  filter:brightness(1.12);
+}
+.project-folder:hover:before{transform:translateX(130%)}
+.project-folder:hover:after{inset:7px;border-color:rgba(255,255,255,.16)}
+.folder-meta{top:25px;left:27px;right:27px;color:rgba(255,255,255,.43);border:0;padding:0}
+.folder-meta b{color:rgba(255,255,255,.85);font-weight:500}
+.folder-meta i{color:rgba(255,255,255,.42)}
+.folder-copy{left:28px;bottom:29px;max-width:72%;gap:10px}
+.folder-copy strong,.folder-zhmykh .folder-copy strong{
+  color:#f5f5f5;font-family:Inter,sans-serif;font-size:clamp(30px,4vw,47px);
+  font-weight:400;letter-spacing:-.075em;line-height:1;
+}
+.folder-copy small{color:rgba(255,255,255,.5);font:10px/1.6 Inter,sans-serif}
+.folder-version{color:rgba(255,255,255,.43)!important}
+.folder-action{right:27px;bottom:28px;color:rgba(255,255,255,.56);font-size:7px}
+.folder-action i{
+  width:34px;height:34px;border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;color:#eee;background:rgba(255,255,255,.035);
+  backdrop-filter:blur(12px);transition:transform .5s,background .4s,color .4s,border-color .4s;
+}
+.project-folder:hover .folder-action i{background:#fff;color:#080808;border-color:#fff;transform:rotate(45deg) scale(1.06)}
+.folder-art{filter:grayscale(1);opacity:.7;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s,filter .6s}
+.project-folder:hover .folder-art{transform:translate(-5px,-8px) scale(1.06);opacity:1;filter:grayscale(1) contrast(1.15)}
+/* unified glass treatment for all four visual identities */
+.folder-zhmykh,.folder-index,.folder-orbit,.folder-open{background:transparent!important;border-color:transparent!important}
+.folder-zhmykh .art-stack .sheet{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.055)}
+.folder-zhmykh .art-stack .sheet-back{background:rgba(255,255,255,.025)}
+.folder-zhmykh .art-stack .sheet-mid{background:rgba(255,255,255,.045)}
+.folder-zhmykh .art-stack .sheet-front{background:rgba(255,255,255,.10);box-shadow:9px 10px 0 -1px rgba(255,255,255,.025),9px 10px 0 0 rgba(255,255,255,.2)}
+.folder-zhmykh .art-stack .sheet-front:before{background:#171717;border-color:rgba(255,255,255,.5)}
+.folder-zhmykh .art-stack .sheet-front em{background:rgba(255,255,255,.22)}
+.folder-index .index-page{border-color:rgba(255,255,255,.48);background:rgba(255,255,255,.07)}
+.folder-index .page-a{background:rgba(255,255,255,.025)}
+.folder-index .page-b{background:rgba(255,255,255,.05)}
+.folder-index .index-page.page-c:after{background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(255,255,255,.16) 11px 12px)}
+.folder-index .index-tab{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}
+.folder-index .index-stamp{color:#eee;border-color:rgba(255,255,255,.4)}
+.folder-orbit .orbit-ring{border-color:rgba(255,255,255,.62)}
+.folder-orbit .ring-two{border-color:rgba(255,255,255,.27)}
+.folder-orbit .orbit-core{border-color:#eee;background:rgba(255,255,255,.13);box-shadow:0 0 28px rgba(255,255,255,.08)}
+.folder-orbit .orbit-dot{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.55)}
+.folder-orbit .orbit-line{background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent)}
+.folder-open .open-cover,.folder-open .open-page{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.055);box-shadow:10px 10px 0 -1px rgba(255,255,255,.02),10px 10px 0 0 rgba(255,255,255,.17)}
+.folder-open .open-line{background:rgba(255,255,255,.3)}
+@keyframes glassModuleIn{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+/* cinematic hand-off between modules */
+.module-handoff{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;background:rgba(0,0,0,.0);backdrop-filter:blur(0);transition:opacity .42s ease,backdrop-filter .55s ease}
+body.module-switching .module-handoff{opacity:1;background:rgba(0,0,0,.36);backdrop-filter:blur(9px)}
+body.module-switching .project-folder{filter:blur(5px);transform:scale(.985);opacity:.35;transition:all .38s ease}
+body.module-switching .project-folder.is-entering{filter:blur(0);opacity:1;transform:scale(1.015)}
+@media(max-width:760px){
+ .folder-grid{grid-template-columns:1fr;border-radius:18px}
+ .project-folder{height:270px}
+ .folder-copy{left:23px;bottom:25px}
+ .folder-meta{left:23px;right:23px;top:22px}
+ .folder-action{right:22px;bottom:24px}
+ .folder-art{right:5%;width:45%;opacity:.85}
+}
+
+
+/* ZHMYKH QUICK ACTIONS + PLAYLIST PICKER */
+.zhmykh-quick-action{width:100%;padding:0 0 15px;margin:0 0 15px;border:0;border-bottom:1px solid rgba(255,255,255,.075);background:none;text-align:left;cursor:pointer;font-family:inherit;transition:color .25s,transform .25s}
+.zhmykh-quick-action span{font-size:14px;line-height:1.45}
+.zhmykh-quick-action span i{float:right;color:rgba(255,255,255,.28);font-style:normal;opacity:0;transform:translateX(-5px);transition:.25s}
+.zhmykh-quick-action:hover{color:#fff;transform:translateX(4px)}
+.zhmykh-quick-action:hover span i{opacity:1;transform:none}
+.zhmykh-sidebar-tools{display:grid;gap:8px;margin-top:12px;padding-top:17px;border-top:1px solid rgba(255,255,255,.13)}
+.zhmykh-sidebar-tools button{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.035);color:rgba(255,255,255,.78);font:8px Inter,sans-serif;letter-spacing:.11em;text-align:left;cursor:pointer;transition:.25s}
+.zhmykh-sidebar-tools button:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.45);color:#fff}
+.zhmykh-sidebar-tools button span{font-size:16px}
+.zhmykh-sidebar-tools small{color:rgba(255,255,255,.3);font:7px Inter,sans-serif;letter-spacing:.1em;line-height:1.5}
+.playlist-chooser{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.playlist-chooser.open{opacity:1;visibility:visible}
+.playlist-chooser-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(14px)}
+.playlist-chooser-dialog{position:relative;width:min(850px,100%);max-height:min(86vh,820px);overflow:auto;padding:25px 28px 20px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(145deg,rgba(30,30,30,.97),rgba(8,8,8,.98));box-shadow:0 35px 120px rgba(0,0,0,.7);transform:translateY(22px) scale(.985);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.playlist-chooser.open .playlist-chooser-dialog{transform:none}
+.playlist-chooser-top,.playlist-chooser-tools,.playlist-chooser-foot{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.playlist-chooser-top{color:rgba(255,255,255,.4);font:8px Inter,sans-serif;letter-spacing:.2em}
+.playlist-chooser-top button{border:0;background:none;color:#aaa;font-size:25px;cursor:pointer}
+.playlist-chooser-heading{display:flex;justify-content:space-between;align-items:end;gap:25px;padding:34px 0 25px;border-bottom:1px solid rgba(255,255,255,.12)}
+.playlist-chooser-kicker{color:rgba(255,255,255,.38);font:8px Inter,sans-serif;letter-spacing:.2em}
+.playlist-chooser-heading h2{margin-top:12px;font-size:clamp(45px,7vw,72px);font-weight:300;letter-spacing:-.085em;line-height:.88}
+.playlist-chooser-heading h2 em{color:rgba(255,255,255,.42);font-style:normal}
+.playlist-chooser-heading p{max-width:245px;margin-bottom:5px;color:rgba(255,255,255,.48);font-size:11px;line-height:1.8}
+.playlist-chooser-tools{padding:18px 0;color:rgba(255,255,255,.38);font:8px Inter,sans-serif;letter-spacing:.15em}
+.playlist-chooser-tools button{padding:9px 11px;border:1px solid rgba(255,255,255,.17);background:transparent;color:#ddd;font:7px Inter,sans-serif;letter-spacing:.1em;cursor:pointer}
+.playlist-chooser-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.playlist-choice{min-width:0;padding:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025);color:#eee;text-align:left;cursor:pointer;transition:.25s}
+.playlist-choice:hover,.playlist-choice.selected{border-color:rgba(255,255,255,.65);background:rgba(255,255,255,.085);transform:translateY(-2px)}
+.playlist-choice img,.playlist-choice-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(135deg,#252525,#080808)}
+.playlist-choice-name{display:block;margin-top:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.playlist-choice-meta{display:block;margin-top:5px;color:rgba(255,255,255,.4);font-size:8px}
+.playlist-chooser-empty{grid-column:1/-1;padding:38px 15px;border:1px dashed rgba(255,255,255,.16);color:rgba(255,255,255,.42);font-size:11px;text-align:center}
+.playlist-chooser-foot{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.36);font:7px Inter,sans-serif;letter-spacing:.13em}
+.playlist-chooser-foot button{padding:13px 17px;border:0;background:#eee;color:#080808;font:8px Inter,sans-serif;letter-spacing:.12em;cursor:pointer}
+.playlist-chooser-foot button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:760px){.zhmykh-quick-action{font-size:13px;margin-bottom:9px;padding-bottom:9px}.zhmykh-sidebar-tools{display:none}.playlist-chooser{padding:12px}.playlist-chooser-dialog{padding:19px 16px}.playlist-chooser-heading{display:block;padding:25px 0 18px}.playlist-chooser-heading p{margin-top:15px}.playlist-chooser-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.playlist-chooser-foot{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
 
 <canvas id="universe" aria-hidden="true"></canvas>
+<div class="module-handoff" aria-hidden="true"></div>
 
 <!-- LOGIN: NO MOON, NO AVATAR -->
 <section class="login-screen" id="loginScreen">
@@ -1355,10 +1496,15 @@ body.zhmykh-active .main-screen{
             <p class="zhmykh-sidebar-subtitle">МУЗЫКАЛЬНЫЙ ИНТЕЛЛЕКТ<br>СО СВОИМ ХАРАКТЕРОМ</p>
             <div class="zhmykh-sidebar-rule"></div>
             <div class="zhmykh-side-label">БЫСТРЫЙ СТАРТ</div>
-            <div class="zhmykh-capability"><b>01</b><span>Разбирать звучание и музыкальный вкус</span></div>
-            <div class="zhmykh-capability"><b>02</b><span>Находить новые треки и артистов</span></div>
-            <div class="zhmykh-capability"><b>03</b><span>Строить плейлисты и переходы</span></div>
-            <div class="zhmykh-capability"><b>04</b><span>Помогать превращать идеи в музыку</span></div>
+            <button class="zhmykh-capability zhmykh-quick-action" type="button" data-prompt="Разбери мой музыкальный вкус: опиши характер звучания, любимые жанры, настроение и что объединяет мои предпочтения. Используй доступные данные Spotify, если они синхронизированы."><b>01</b><span>Разобрать мой музыкальный вкус <i>↗</i></span></button>
+            <button class="zhmykh-capability zhmykh-quick-action" type="button" data-prompt="Найди новые треки и артистов, которые органично подойдут моему музыкальному вкусу. Объясни каждую рекомендацию."><b>02</b><span>Найти новые треки и артистов <i>↗</i></span></button>
+            <button class="zhmykh-capability zhmykh-quick-action" type="button" data-prompt="Помоги построить сильный плейлист: предложи концепцию, порядок треков и плавные музыкальные переходы."><b>03</b><span>Построить плейлист и переходы <i>↗</i></span></button>
+            <button class="zhmykh-capability zhmykh-quick-action" type="button" data-prompt="Помоги превратить мою идею в музыкальную концепцию: настроение, жанры, темп, характер и примеры звучания."><b>04</b><span>Превратить идею в музыку <i>↗</i></span></button>
+            <div class="zhmykh-sidebar-tools">
+                <button type="button" id="zhmykhSidebarSync"><span>↻</span> СИНХРОНИЗАЦИЯ SPOTIFY</button>
+                <button type="button" id="zhmykhSidebarAnalyze"><span>◫</span> АНАЛИЗ ПЛЕЙЛИСТА</button>
+                <small id="zhmykhSidebarSyncState">ДАННЫЕ АККАУНТА НЕ ОБНОВЛЕНЫ</small>
+            </div>
             <div class="zhmykh-sidebar-bottom">
                 <span class="zhmykh-online-dot"></span>
                 <span>ДВИЖОК GEMINI</span>
@@ -1409,6 +1555,16 @@ body.zhmykh-active .main-screen{
                     <strong id="spotifySyncTime">АКТУАЛЬНЫЕ ДАННЫЕ</strong>
                 </div>
             </section>
+            <div class="playlist-chooser" id="playlistChooser" aria-hidden="true">
+                <div class="playlist-chooser-backdrop" data-close-playlist></div>
+                <section class="playlist-chooser-dialog" role="dialog" aria-modal="true" aria-labelledby="playlistChooserTitle">
+                    <div class="playlist-chooser-top"><span>ЖМЫХ / SPOTIFY DATA</span><button type="button" id="playlistChooserClose" aria-label="Закрыть">×</button></div>
+                    <div class="playlist-chooser-heading"><div><div class="playlist-chooser-kicker">МУЗЫКАЛЬНАЯ БИБЛИОТЕКА</div><h2 id="playlistChooserTitle">Выбери<br><em>плейлист.</em></h2></div><p>Выбери коллекцию — Жмых загрузит композиции и подготовит её к анализу.</p></div>
+                    <div class="playlist-chooser-tools"><span id="playlistChooserCount">ПЛЕЙЛИСТЫ / ОЖИДАНИЕ</span><button type="button" id="playlistChooserSync">↻ ОБНОВИТЬ СПИСОК</button></div>
+                    <div class="playlist-chooser-grid" id="playlistChooserGrid"><div class="playlist-chooser-empty">Синхронизируй Spotify, чтобы увидеть свои плейлисты.</div></div>
+                    <div class="playlist-chooser-foot"><span id="playlistChooserStatus">ВЫБОР ПЛЕЙЛИСТА ДЛЯ АНАЛИЗА</span><button type="button" id="playlistChooserAnalyze" disabled>АНАЛИЗИРОВАТЬ ↗</button></div>
+                </section>
+            </div>
             <div class="zhmykh-welcome" id="zhmykhWelcome">
                 <div class="zhmykh-eyebrow">МОДУЛЬ 001 <span>·</span> ПЕРСОНАЛЬНЫЙ МУЗЫКАЛЬНЫЙ AI</div>
                 <h1>Слушай.<br><em>Глубже.</em></h1>
@@ -1978,6 +2134,63 @@ document.getElementById('spotifySearchForm').addEventListener('submit',async eve
 
 document.getElementById('spotifyPlaylistSelect').addEventListener('change',e=>selectSpotifyPlaylist(e.target.value));
 document.getElementById('spotifySync').addEventListener('click',syncSpotifyProfile);
+const playlistChooser=document.getElementById('playlistChooser');
+const playlistChooserGrid=document.getElementById('playlistChooserGrid');
+let chooserSelectedId='';
+function closePlaylistChooser(){playlistChooser.classList.remove('open');playlistChooser.setAttribute('aria-hidden','true');}
+function renderPlaylistChooser(){
+    const playlists=spotifySnapshot.playlists||[];
+    document.getElementById('playlistChooserCount').textContent=`${playlists.length} ПЛЕЙЛИСТОВ В БИБЛИОТЕКЕ`;
+    playlistChooserGrid.innerHTML='';
+    if(!playlists.length){playlistChooserGrid.innerHTML='<div class="playlist-chooser-empty">Плейлисты не найдены. Нажми «Обновить список» или проверь подключение Spotify.</div>';return;}
+    playlists.forEach(pl=>{
+        const card=document.createElement('button');card.type='button';card.className='playlist-choice'+(chooserSelectedId===pl.id?' selected':'');
+        const cover=document.createElement('img');cover.alt='';cover.loading='lazy';cover.src=pl.images?.[0]?.url||'';
+        if(!cover.src){cover.className='playlist-choice-art';cover.alt='Обложка отсутствует';}
+        const name=document.createElement('span');name.className='playlist-choice-name';name.textContent=pl.name||'Без названия';
+        const meta=document.createElement('span');meta.className='playlist-choice-meta';meta.textContent=`${pl.tracks?.total??pl.items?.total??'?'} ТРЕКОВ`;
+        card.append(cover,name,meta);
+        card.addEventListener('click',async()=>{
+            chooserSelectedId=pl.id;renderPlaylistChooser();
+            document.getElementById('playlistChooserStatus').textContent='ЗАГРУЖАЮ КОМПОЗИЦИИ…';
+            document.getElementById('playlistChooserAnalyze').disabled=true;
+            document.getElementById('spotifyPlaylistSelect').value=pl.id;
+            await selectSpotifyPlaylist(pl.id);
+            const ready=spotifySnapshot.selectedTracks.length>0;
+            document.getElementById('playlistChooserAnalyze').disabled=!ready;
+            document.getElementById('playlistChooserStatus').textContent=ready?`${spotifySnapshot.selectedTracks.length} ТРЕКОВ ГОТОВО К АНАЛИЗУ`:'НЕ УДАЛОСЬ ЗАГРУЗИТЬ ТРЕКИ';
+        });
+        playlistChooserGrid.appendChild(card);
+    });
+}
+function openPlaylistChooser(){
+    chooserSelectedId=spotifySnapshot.selectedPlaylist?.id||'';
+    renderPlaylistChooser();
+    playlistChooser.classList.add('open');playlistChooser.setAttribute('aria-hidden','false');
+    if(!spotifySnapshot.playlists.length){document.getElementById('playlistChooserStatus').textContent='СНАЧАЛА СИНХРОНИЗИРУЙ SPOTIFY';}
+}
+document.getElementById('zhmykhSidebarSync').addEventListener('click',async()=>{
+    document.getElementById('zhmykhSidebarSyncState').textContent='СИНХРОНИЗАЦИЯ…';
+    try{await syncSpotifyProfile();document.getElementById('zhmykhSidebarSyncState').textContent=document.getElementById('spotifyHubState').textContent;renderPlaylistChooser();}
+    catch(e){document.getElementById('zhmykhSidebarSyncState').textContent='ОШИБКА СИНХРОНИЗАЦИИ';}
+});
+document.getElementById('zhmykhSidebarAnalyze').addEventListener('click',openPlaylistChooser);
+document.getElementById('playlistChooserSync').addEventListener('click',async()=>{
+    document.getElementById('playlistChooserStatus').textContent='СИНХРОНИЗАЦИЯ SPOTIFY…';
+    await syncSpotifyProfile();renderPlaylistChooser();
+    document.getElementById('playlistChooserStatus').textContent='ВЫБЕРИ ПЛЕЙЛИСТ ДЛЯ АНАЛИЗА';
+});
+document.getElementById('playlistChooserClose').addEventListener('click',closePlaylistChooser);
+playlistChooser.querySelectorAll('[data-close-playlist]').forEach(el=>el.addEventListener('click',closePlaylistChooser));
+document.getElementById('playlistChooserAnalyze').addEventListener('click',()=>{
+    if(!spotifySnapshot.selectedPlaylist||!spotifySnapshot.selectedTracks.length)return;
+    closePlaylistChooser();
+    zhmykhInput.value=`Проведи глубокий анализ моего плейлиста «${spotifySnapshot.selectedPlaylist.name}». Разбери жанры, настроение, энергию, динамику последовательности, артистов, сильные стороны и возможные улучшения. Предложи интересные переходы между треками.`;
+    zhmykhForm.requestSubmit();
+});
+document.querySelectorAll('.zhmykh-quick-action').forEach(button=>button.addEventListener('click',()=>{
+    zhmykhInput.value=button.dataset.prompt||'';zhmykhForm.requestSubmit();
+}));
 document.getElementById('spotifyPrev').addEventListener('click',()=>spotifyPlayerAction('previous'));
 document.getElementById('spotifyNext').addEventListener('click',()=>spotifyPlayerAction('next'));
 document.getElementById('spotifyPlayPause').addEventListener('click',()=>spotifyPlayerAction('toggle'));
@@ -2097,11 +2310,18 @@ function closeProjectPreview() {
 projectFolders.forEach((folder, index) => {
     folder.style.setProperty('--folder-order', index);
     folder.addEventListener('click', () => {
-        if (folder.dataset.module === 'zhmykh') {
-            openZhmykhPage();
-            return;
-        }
-        openProjectPreview(folder);
+        if (document.body.classList.contains('module-switching')) return;
+        projectFolders.forEach(item => item.classList.toggle('is-entering', item === folder));
+        document.body.classList.add('module-switching');
+        setTimeout(() => {
+            document.body.classList.remove('module-switching');
+            projectFolders.forEach(item => item.classList.remove('is-entering'));
+            if (folder.dataset.module === 'zhmykh') {
+                openZhmykhPage();
+                return;
+            }
+            openProjectPreview(folder);
+        }, 390);
     });
 });
 projectModalClose.addEventListener('click', closeProjectPreview);

@@ -2057,19 +2057,7 @@ projectFolders.forEach((folder,index)=>{
             document.body.classList.remove('module-switching');
             projectFolders.forEach(item=>item.classList.remove('is-entering'));
             if(folder.dataset.module==='zhmykh'){
-                const token=sessionStorage.getItem('spotify_access_token');
-                const profile=JSON.parse(sessionStorage.getItem('spotify_profile')||'null');
-                if(token && profile){
-                    openZhmykhPage();
-                    document.getElementById('zhmykhSidebarSyncState').textContent='SPOTIFY · '+(profile.display_name||profile.id||'ПОДКЛЮЧЁН').toUpperCase();
-                    syncSpotifyProfile().catch(()=>setSpotifyHubStatus('ОШИБКА СИНХРОНИЗАЦИИ'));
-                }else{
-                    loginError.textContent='';
-                    loginError.classList.remove('visible');
-                    loginButton.disabled=false;
-                    loginButton.textContent='Continue';
-                    loginScreen.classList.remove('hidden');
-                }
+                window.location.href = new URL('zhmykh.html', window.location.href).href;
                 return;
             }
             openProjectPreview(folder);

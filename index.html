@@ -130,7 +130,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
       <div class="side-label">Playlist Control</div>
       <button class="nav-btn" type="button" data-nav="playlists">Плейлисты</button>
       <button class="nav-btn" type="button" data-nav="control">Управление / версии</button>
-      <button class="nav-btn" type="button" data-nav="memory">Музыкальная память</button>
+      <button class="nav-btn" type="button" data-nav="memory">Память Жмыха</button>
       <div class="side-label">Система</div>
       <button class="nav-btn" type="button" id="btnSync">Синхронизация</button>
       <button class="nav-btn" type="button" id="btnLogout">Выйти</button>
@@ -310,27 +310,45 @@ async function fetchAllPlaylists(){
 }
 
 async function fetchPlaylistTracks(playlistId, max=10000){
-  // Spotify playlist contents: /items. Keep /tracks only as a compatibility fallback.
-  let items;
-  try{
-    items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/items?limit=50`, max);
-  }catch(itemsError){
+  // Reliable load: try classic /tracks first, then /items (episodes-aware API).
+  // Never treat an empty successful /items response as final if /tracks still works.
+  async function loadVia(path){
+    return await spotifyPages(path, max);
+  }
+  let items=[];
+  let used="";
+  let lastError=null;
+  const attempts=[
+    `/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`,
+    `/playlists/${encodeURIComponent(playlistId)}/items?limit=50`
+  ];
+  for(const path of attempts){
     try{
-      items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`, max);
-    }catch(legacyError){
-      throw new Error(itemsError?.message||legacyError?.message||"Не удалось загрузить треки Spotify.");
+      const page=await loadVia(path);
+      if(Array.isArray(page) && page.length){
+        items=page; used=path.includes("/items")?"items":"tracks"; break;
+      }
+      if(Array.isArray(page) && page.length===0){
+        // empty page is valid for empty playlists; keep trying other endpoint
+        items=page; used=path.includes("/items")?"items":"tracks";
+      }
+    }catch(e){
+      lastError=e;
     }
+  }
+  if(!items.length && lastError){
+    throw new Error(lastError.message||"Не удалось загрузить треки Spotify.");
   }
   const tracks=[];
   items.forEach((entry,index)=>{
-    const track=entry?.item||entry?.track||null;
-    if(!track || track.type==="episode")return;
-    // Local tracks are valid playlist entries too; don't silently drop them.
+    const track=entry?.track||entry?.item||null;
+    if(!track)return;
+    if(track.type==="episode"||track.type==="audiobook")return;
     const name=String(track.name||"").trim();
-    const artists=(track.artists||[]).map(a=>a?.name||"").filter(Boolean).join(", ");
-    if(!name || !artists)return;
+    if(!name)return;
+    const artists=(track.artists||[]).map(a=>a?.name||"").filter(Boolean).join(", ")||"(без артиста)";
     tracks.push({
-      position:index+1,
+      position:tracks.length+1,
       id:track.id||"",
       uri:track.uri||"",
       name,
@@ -720,33 +738,91 @@ function showControl(){
 
 function showMemory(){
   setNav("memory");
-  const m=state.memory;
-  let html=`<div class="card"><div class="card-head"><h3>A. Мои предпочтения</h3></div><div class="card-body">`;
+  const m=state.memory||{preferences:{},projects:{},decisions:[],rules:[]};
   const prefs=Object.entries(m.preferences||{});
-  if(!prefs.length)html+=`<p class="muted">Пусто. Напиши в чат: запомни: …</p>`;
-  prefs.forEach(([k,v])=>{html+=`<div class="mem-item"><div class="k">${esc(k)}</div>${esc(v)} <button class="mini" data-dp="${esc(k)}">×</button></div>`});
-  html+=`<div class="toolbar" style="margin-top:8px"><input class="search-input" id="mk" placeholder="ключ"><input class="search-input" id="mv" placeholder="значение"><button class="btn-secondary" id="ma">Добавить</button></div></div></div>`;
-
-  html+=`<div class="card" style="margin-top:8px"><div class="card-head"><h3>B. Память проектов</h3></div><div class="card-body">`;
   const projs=Object.entries(m.projects||{});
-  if(!projs.length)html+=`<p class="muted">Напр. «запомни для Karton: начало не трогать»</p>`;
-  projs.forEach(([k,v])=>{html+=`<div class="mem-item"><div class="k">${esc(k)}</div>${esc(typeof v==="string"?v:JSON.stringify(v))}</div>`});
-  html+=`</div></div>`;
+  const decisions=(m.decisions||[]).slice(-12).reverse();
+  const rules=m.rules||[];
 
-  html+=`<div class="card" style="margin-top:8px"><div class="card-head"><h3>C. Решения</h3></div><div class="card-body">`;
-  (m.decisions||[]).slice(-12).reverse().forEach(d=>{html+=`<div class="mem-item"><div class="k">${fmt(d.at)} · ${esc(d.status)}</div>${esc(d.summary||"")}</div>`});
-  if(!(m.decisions||[]).length)html+=`<p class="muted">После approve/reject</p>`;
-  html+=`</div></div>`;
+  let html=`
+  <div class="card">
+    <div class="card-head"><h3>Как пользоваться памятью</h3><span>просто пиши Жмыху</span></div>
+    <div class="card-body">
+      <p class="muted" style="margin-bottom:10px">Память — это то, что Жмых учитывает в следующих задачах. Можно писать в чат или добавлять здесь.</p>
+      <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:6px">
+        <button class="prompt-chip" type="button" data-ex="запомни: люблю мрачный post-punk и индустриал, не люблю слишком попсовое">Пример: общий вкус</button>
+        <button class="prompt-chip" type="button" data-ex="запомни для Karton: первые три трека не трогать, начало должно быть мощным">Пример: правило плейлиста</button>
+        <button class="prompt-chip" type="button" data-ex="запомни правило: не предлагай один и тот же артист больше двух раз подряд">Пример: общее правило</button>
+      </div>
+    </div>
+  </div>
 
-  html+=`<div class="card" style="margin-top:8px"><div class="card-head"><h3>D. Правила</h3></div><div class="card-body">`;
-  (m.rules||[]).forEach((r,i)=>{html+=`<div class="mem-item">${esc(r)} <button class="mini" data-dr="${i}">×</button></div>`});
-  if(!(m.rules||[]).length)html+=`<p class="muted">Явные запреты/правила</p>`;
-  html+=`<div class="toolbar" style="margin-top:8px"><input class="search-input" id="rk" placeholder="новое правило"><button class="btn-secondary" id="ra">Добавить</button></div></div></div>`;
+  <div class="card">
+    <div class="card-head"><h3>1. Мой вкус</h3><span>${prefs.length} записей</span></div>
+    <div class="card-body">
+      ${prefs.length?prefs.map(([k,v])=>`<div class="mem-item"><div class="k">${esc(k)}</div>${esc(v)} <button class="mini" type="button" data-dp="${esc(k)}">удалить</button></div>`).join(""):`<p class="muted">Пока пусто. Добавь внизу или напиши Жмыху «запомни: …»</p>`}
+      <div class="toolbar" style="margin-top:10px">
+        <input class="search-input" id="mk" placeholder="Например: атмосфера">
+        <input class="search-input" id="mv" placeholder="мрачная, холодная, без попсы">
+        <button class="btn-primary" type="button" id="ma">Сохранить</button>
+      </div>
+    </div>
+  </div>
 
-  ws("Музыкальная память","4 раздела · local + KV",html);
-  $("ma").onclick=()=>{const k=$("mk").value.trim(),v=$("mv").value.trim();if(!k||!v)return;state.memory.preferences[k]=v;persistAll();pushMemoryRemote();showMemory()};
-  $("ra").onclick=()=>{const r=$("rk").value.trim();if(!r)return;state.memory.rules=state.memory.rules||[];state.memory.rules.push(r);persistAll();pushMemoryRemote();showMemory()};
+  <div class="card">
+    <div class="card-head"><h3>2. Правила плейлистов</h3><span>${projs.length}</span></div>
+    <div class="card-body">
+      <p class="muted" style="margin-bottom:8px">Отдельная память на проект. Не смешивается с другими плейлистами.</p>
+      ${projs.length?projs.map(([k,v])=>`<div class="mem-item"><div class="k">${esc(k)}</div>${esc(typeof v==="string"?v:JSON.stringify(v))} <button class="mini" type="button" data-dproj="${esc(k)}">удалить</button></div>`).join(""):`<p class="muted">Нет. Пример в чате: «запомни для Karton: …»</p>`}
+      <div class="toolbar" style="margin-top:10px">
+        <input class="search-input" id="pk" placeholder="Имя плейлиста (Karton)">
+        <input class="search-input" id="pv" placeholder="не трогать начало">
+        <button class="btn-secondary" type="button" id="pa">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>3. Общие правила</h3><span>${rules.length}</span></div>
+    <div class="card-body">
+      ${rules.length?rules.map((r,i)=>`<div class="mem-item">${esc(r)} <button class="mini" type="button" data-dr="${i}">удалить</button></div>`).join(""):`<p class="muted">Нет жёстких правил.</p>`}
+      <div class="toolbar" style="margin-top:10px">
+        <input class="search-input" id="rk" placeholder="Не ставить один артист подряд больше 2 раз">
+        <button class="btn-secondary" type="button" id="ra">Добавить правило</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>4. Что ты принял / отклонил</h3><span>${decisions.length}</span></div>
+    <div class="card-body">
+      ${decisions.length?decisions.map(d=>`<div class="mem-item"><div class="k">${fmt(d.at)} · ${esc(d.status)}</div>${esc(d.summary||"")}</div>`).join(""):`<p class="muted">Появится после «Подтвердить» / «Отклонить» у изменений Spotify.</p>`}
+    </div>
+  </div>`;
+
+  ws("Музыкальная память","Понятные разделы · Жмых читает их в каждой задаче",html);
+
+  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{
+    $("input").value=b.getAttribute("data-ex");
+    $("compose").requestSubmit();
+  });
+  $("ma").onclick=()=>{
+    const k=$("mk").value.trim(), v=$("mv").value.trim();
+    if(!k||!v)return;
+    state.memory.preferences[k]=v; persistAll(); pushMemoryRemote(); showMemory();
+  };
+  $("pa").onclick=()=>{
+    const k=$("pk").value.trim(), v=$("pv").value.trim();
+    if(!k||!v)return;
+    state.memory.projects[k]=v; persistAll(); pushMemoryRemote(); showMemory();
+  };
+  $("ra").onclick=()=>{
+    const r=$("rk").value.trim(); if(!r)return;
+    state.memory.rules=state.memory.rules||[]; state.memory.rules.push(r);
+    persistAll(); pushMemoryRemote(); showMemory();
+  };
   document.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{delete state.memory.preferences[b.dataset.dp];persistAll();pushMemoryRemote();showMemory()});
+  document.querySelectorAll("[data-dproj]").forEach(b=>b.onclick=()=>{delete state.memory.projects[b.dataset.dproj];persistAll();pushMemoryRemote();showMemory()});
   document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{state.memory.rules.splice(+b.dataset.dr,1);persistAll();pushMemoryRemote();showMemory()});
 }
 

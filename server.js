@@ -350,11 +350,20 @@ async function executeTool(name, args, token) {
     case "get_playlist_tracks": {
       if (!a.playlistId) return { ok: false, error: "playlistId обязателен" };
       const limit = Math.min(10000, Math.max(1, Number(a.limit) || 10000));
-      const result = await spotifyCollect(
+      let result = await spotifyCollect(
         token,
-        `/playlists/${encodeURIComponent(a.playlistId)}/items?limit=50`,
+        `/playlists/${encodeURIComponent(a.playlistId)}/tracks?limit=100`,
         limit
       );
+      if (!result.ok || !(result.data||[]).length) {
+        const alt = await spotifyCollect(
+          token,
+          `/playlists/${encodeURIComponent(a.playlistId)}/items?limit=50`,
+          limit
+        );
+        if (alt.ok && (alt.data||[]).length) result = alt;
+        else if (!result.ok) return result.ok ? result : alt;
+      }
       if (!result.ok) return result;
       const tracks = result.data
         .map((x, i) => {
@@ -576,7 +585,7 @@ export default {
       return json({
         status: "online",
         project: "Kagebozhu",
-        version: "0.8.2-sync-pagination",
+        version: "0.8.3-tracks-first",
         aiModel: env.GEMINI_MODEL || "gemini-2.0-flash",
         aiConfigured: Boolean(env.GEMINI_API_KEY),
         playlistStorageConfigured: Boolean(env.PLAYLISTS),

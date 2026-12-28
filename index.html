@@ -596,12 +596,13 @@ function renderActive(){
 }
 function renderGrid(filter=""){
   const g=$("plG");if(!g)return;g.replaceChildren();
-  const list=state.playlists.filter(p=>!filter||p.name.toLowerCase().includes(filter));
+  const list=state.playlists.filter(p=>!filter||String(p.name??p.title??"").toLowerCase().includes(filter));
   list.forEach(p=>{
     const b=document.createElement("button");b.type="button";b.className="pl-card"+(state.selected?.id===p.id?" active":"");
     const tot=p.total==null?"?":String(p.total);
-    b.innerHTML=`<div class="name">${esc(p.name)}</div><div class="meta">${tot} треков · ${esc(p.owner||"")}</div>`;
-    b.onclick=()=>openPlaylist(p.id,p.name,p.total);
+    const playlistName=String(p.name??p.title??"Без названия");
+    b.innerHTML=`<div class="name">${esc(playlistName)}</div><div class="meta">${tot} треков · ${esc(p.owner||"")}</div>`;
+    b.onclick=()=>openPlaylist(p.id,playlistName,p.total);
     g.appendChild(b);
   });
   const h=$("plH");if(h)h.textContent=`${list.length} / ${state.playlists.length}`;
@@ -664,9 +665,9 @@ function renderDetail(){
     <div class="toolbar"><input class="search-input" id="tf" placeholder="Фильтр…"><span class="muted" id="tc"></span></div>
     <div class="card"><div class="card-head"><h3>Треки</h3><span>порядок Spotify</span></div><div class="card-body"><ol class="track-list" id="ol"></ol></div></div>`;
   ws(pl.name,"Playlist Control",root);
-  const draw=q=>{
-    const ql=q.toLowerCase();
-    const list=pl.tracks.filter(t=>!ql||`${t.name} ${t.artists}`.toLowerCase().includes(ql));
+  const draw=(q="")=>{
+    const ql=String(q??"").toLowerCase();
+    const list=pl.tracks.filter(t=>!ql||`${t.name??""} ${t.artists??""}`.toLowerCase().includes(ql));
     $("tc").textContent=list.length+" / "+pl.tracks.length;
     const ol=$("ol");ol.replaceChildren();
     list.forEach(t=>{

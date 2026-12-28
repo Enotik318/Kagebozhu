@@ -7,410 +7,189 @@
 <title>Kagebozhu — Жмых</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 :root {
-  --bg: #0a0a0a;
-  --panel: #111;
-  --panel-2: #161616;
-  --line: #262626;
-  --line-soft: #1c1c1c;
-  --text: #f4f4f4;
-  --muted: #8a8a8a;
-  --faint: #5c5c5c;
-  --accent: #f0f0f0;
-  --ok: #9dcea8;
-  --warn: #e0b878;
-  --err: #e0a0a0;
-  --radius: 12px;
-  --font: Inter, system-ui, sans-serif;
+  --bg:#0a0a0a;--panel:#111;--panel-2:#161616;--line:#262626;--line-soft:#1c1c1c;
+  --text:#f4f4f4;--muted:#8a8a8a;--faint:#5c5c5c;--ok:#9dcea8;--warn:#e0b878;--err:#e0a0a0;
+  --radius:12px;--font:Inter,system-ui,sans-serif;
 }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}a{color:inherit;text-decoration:none}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  overflow: hidden;
-}
+.login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#161616 0%,#0a0a0a 60%);transition:opacity .5s,visibility .5s}
+.login.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-card{width:min(400px,100%);padding:40px 36px 32px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.login-brand{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:28px}
+.login-card h1{font-size:26px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:28px}
+.btn-spotify{width:100%;height:48px;border:0;border-radius:10px;background:#fff;color:#0a0a0a;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-spotify:hover{background:#eaeaea}
+.btn-spotify:disabled{opacity:.5;cursor:wait}
+.login-error{display:none;margin-top:14px;color:var(--err);font-size:12px;text-align:center}
+.login-error.show{display:block}
+.login-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;color:var(--faint);font-size:10px;letter-spacing:.08em}
 
-button, input, textarea, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-a { color: inherit; text-decoration: none; }
+.app{display:none;height:100%;grid-template-columns:220px minmax(0,1fr) minmax(320px,400px)}
+.app.open{display:grid}
+.sidebar{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;padding:18px 12px;overflow:auto}
+.side-brand{padding:6px 10px 18px;font-size:12px;font-weight:600;letter-spacing:.16em}
+.side-section{margin-bottom:18px}
+.side-label{padding:0 10px 8px;color:var(--faint);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.nav-btn{width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:10px}
+.nav-btn:hover{background:var(--panel-2);color:var(--text)}
+.nav-btn.active{background:var(--panel-2);color:var(--text);font-weight:500}
+.nav-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.nav-btn.active .dot{background:var(--ok)}
+.side-foot{margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--line-soft)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px}
+.user-chip img,.user-chip .av{width:32px;height:32px;border-radius:8px;object-fit:cover;background:#222}
+.user-chip .av{display:grid;place-items:center;font-size:12px;font-weight:600}
+.user-meta{min-width:0;flex:1}
+.user-meta strong{display:block;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-meta span{font-size:10px;color:var(--faint)}
+.btn-ghost{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;font-size:11px;color:var(--muted)}
+.btn-ghost:hover{border-color:#444;color:var(--text)}
 
-/* ——— LOGIN ——— */
-.login {
-  position: fixed; inset: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
-  background: radial-gradient(ellipse at 50% 20%, #161616 0%, #0a0a0a 60%);
-  transition: opacity .5s, visibility .5s;
-}
-.login.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.login-card {
-  width: min(400px, 100%);
-  padding: 40px 36px 32px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-}
-.login-brand {
-  font-size: 13px; font-weight: 600; letter-spacing: .2em;
-  text-transform: uppercase; margin-bottom: 28px;
-}
-.login-card h1 {
-  font-size: 26px; font-weight: 600; letter-spacing: -.03em;
-  margin-bottom: 10px;
-}
-.login-card p {
-  color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 28px;
-}
-.btn-spotify {
-  width: 100%; height: 48px; border: 0; border-radius: 10px;
-  background: #fff; color: #0a0a0a; font-weight: 600; font-size: 13px;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  transition: transform .2s, background .2s;
-}
-.btn-spotify:hover { background: #eaeaea; transform: translateY(-1px); }
-.btn-spotify:disabled { opacity: .5; cursor: wait; transform: none; }
-.login-error {
-  display: none; margin-top: 14px; color: var(--err); font-size: 12px; text-align: center;
-}
-.login-error.show { display: block; }
-.login-foot {
-  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-soft);
-  display: flex; justify-content: space-between;
-  color: var(--faint); font-size: 10px; letter-spacing: .08em;
-}
+.workspace{display:flex;flex-direction:column;min-width:0;background:var(--bg);overflow:hidden}
+.ws-header{height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);gap:12px}
+.ws-title{font-size:14px;font-weight:500}
+.ws-sub{color:var(--faint);font-size:11px;margin-top:2px}
+.ws-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:10px;letter-spacing:.06em;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.on{border-color:#2a3a2a;color:var(--ok);background:#121a12}
+.ws-body{flex:1;overflow:auto;padding:20px 22px 28px;display:flex;flex-direction:column;gap:14px}
 
-/* ——— APP SHELL ——— */
-.app {
-  display: none; height: 100%;
-  grid-template-columns: 220px minmax(0, 1fr) minmax(320px, 400px);
-}
-.app.open { display: grid; }
+.empty-state{margin:auto;text-align:center;max-width:440px;padding:40px 20px}
+.empty-state h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.empty-state p{color:var(--muted);font-size:13px;line-height:1.65;margin-bottom:22px}
+.prompt-grid{display:grid;gap:8px;text-align:left}
+.prompt-chip{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);text-align:left;line-height:1.45}
+.prompt-chip:hover{border-color:#3a3a3a;color:var(--text);background:var(--panel-2)}
 
-.sidebar {
-  border-right: 1px solid var(--line);
-  background: var(--panel);
-  display: flex; flex-direction: column;
-  padding: 18px 12px;
-  overflow: auto;
-}
-.side-brand {
-  padding: 6px 10px 18px;
-  font-size: 12px; font-weight: 600; letter-spacing: .16em;
-}
-.side-section {
-  margin-bottom: 18px;
-}
-.side-label {
-  padding: 0 10px 8px;
-  color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
-}
-.nav-btn {
-  width: 100%; text-align: left;
-  border: 0; background: transparent;
-  padding: 10px 12px; border-radius: 8px;
-  color: var(--muted); font-size: 13px;
-  display: flex; align-items: center; gap: 10px;
-  transition: background .15s, color .15s;
-}
-.nav-btn:hover { background: var(--panel-2); color: var(--text); }
-.nav-btn.active { background: var(--panel-2); color: var(--text); font-weight: 500; }
-.nav-btn .dot {
-  width: 6px; height: 6px; border-radius: 50%; background: var(--faint);
-}
-.nav-btn.active .dot { background: var(--ok); }
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.card-head h3{font-size:13px;font-weight:600}
+.card-head span{font-size:11px;color:var(--faint)}
+.card-body{padding:14px 16px}
+.card-body p{font-size:13px;line-height:1.6;color:#cfcfcf}
 
-.side-foot {
-  margin-top: auto; padding: 12px 10px 4px;
-  border-top: 1px solid var(--line-soft);
-}
-.user-chip {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px; border-radius: 10px;
-}
-.user-chip img, .user-chip .av {
-  width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: #222;
-}
-.user-chip .av {
-  display: grid; place-items: center; font-size: 12px; font-weight: 600;
-}
-.user-meta { min-width: 0; flex: 1; }
-.user-meta strong { display: block; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-meta span { font-size: 10px; color: var(--faint); }
-.btn-ghost {
-  border: 1px solid var(--line); background: transparent;
-  border-radius: 8px; padding: 8px 10px; font-size: 11px; color: var(--muted);
-}
-.btn-ghost:hover { border-color: #444; color: var(--text); }
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-input{flex:1;min-width:140px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);padding:0 12px;font-size:12px;outline:none}
+.search-input:focus{border-color:#3d3d3d}
+.btn-primary{border:0;border-radius:8px;padding:10px 14px;background:#f0f0f0;color:#0a0a0a;font-size:12px;font-weight:600}
+.btn-primary:hover{background:#fff}
+.btn-primary:disabled{opacity:.45;cursor:wait}
+.btn-secondary{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:transparent;font-size:12px;color:var(--muted)}
+.btn-secondary:hover{color:var(--text);border-color:#444}
+.btn-secondary.active{border-color:#555;color:var(--text);background:var(--panel-2)}
+.mini-btn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 8px;font-size:10px;color:var(--muted)}
+.mini-btn:hover,.mini-btn.on{color:var(--text);border-color:#444}
 
-/* CENTER WORKSPACE */
-.workspace {
-  display: flex; flex-direction: column;
-  min-width: 0; background: var(--bg);
-  overflow: hidden;
-}
-.ws-header {
-  height: 56px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 22px;
-  border-bottom: 1px solid var(--line);
-}
-.ws-title { font-size: 14px; font-weight: 500; }
-.ws-sub { color: var(--faint); font-size: 11px; margin-top: 2px; }
-.ws-actions { display: flex; gap: 8px; align-items: center; }
-.badge {
-  font-size: 10px; letter-spacing: .06em;
-  padding: 5px 9px; border-radius: 999px;
-  border: 1px solid var(--line); color: var(--muted);
-}
-.badge.on { border-color: #2a3a2a; color: var(--ok); background: #121a12; }
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pl-card{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:12px;text-align:left;transition:border-color .15s,background .15s;cursor:pointer}
+.pl-card:hover{border-color:#3a3a3a;background:#1a1a1a}
+.pl-card.active{border-color:#5a5a5a;box-shadow:inset 0 0 0 1px #3a3a3a}
+.pl-card .name{font-size:13px;font-weight:500;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-card .meta{font-size:11px;color:var(--muted)}
+.pl-card .owner{font-size:10px;color:var(--faint);margin-top:8px}
 
-.ws-body {
-  flex: 1; overflow: auto; padding: 22px;
-  display: flex; flex-direction: column; gap: 16px;
-}
+.track-list{list-style:none;display:grid;gap:6px}
+.track-list li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:8px;background:var(--panel-2)}
+.track-list .n{color:var(--faint);font-size:11px;text-align:center}
+.track-list .t{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-list .a{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-list .act{display:flex;gap:6px;flex-shrink:0}
 
-.empty-state {
-  margin: auto; text-align: center; max-width: 420px; padding: 40px 20px;
-}
-.empty-state h2 {
-  font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 10px;
-}
-.empty-state p { color: var(--muted); font-size: 13px; line-height: 1.65; margin-bottom: 22px; }
-.prompt-grid {
-  display: grid; gap: 8px; text-align: left;
-}
-.prompt-chip {
-  border: 1px solid var(--line); background: var(--panel);
-  border-radius: 10px; padding: 12px 14px;
-  font-size: 12px; color: var(--muted); text-align: left; line-height: 1.45;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.prompt-chip:hover { border-color: #3a3a3a; color: var(--text); background: var(--panel-2); }
+.ctx-bar{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ctx-item{font-size:11px;color:var(--muted)}
+.ctx-item strong{color:var(--text);font-weight:500}
 
-.card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  overflow: hidden;
+.active-pl{
+  border:1px solid #2f3a2f;background:linear-gradient(180deg,#121812,var(--panel));
+  border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
 }
-.card-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.card-head h3 { font-size: 13px; font-weight: 600; }
-.card-head span { font-size: 11px; color: var(--faint); }
-.card-body { padding: 14px 16px; }
-.card-body p { font-size: 13px; line-height: 1.6; color: #cfcfcf; }
+.active-pl .label{font-size:10px;letter-spacing:.1em;color:var(--ok);text-transform:uppercase;margin-bottom:4px}
+.active-pl .title{font-size:15px;font-weight:600}
+.active-pl .meta{font-size:12px;color:var(--muted);margin-top:4px}
 
-.track-list { list-style: none; display: grid; gap: 6px; }
-.track-list li {
-  display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center;
-  padding: 10px 10px; border-radius: 8px; background: var(--panel-2);
-}
-.track-list .n { color: var(--faint); font-size: 11px; text-align: center; }
-.track-list .t { font-size: 12px; font-weight: 500; }
-.track-list .a { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.track-list .act { display: flex; gap: 6px; }
-.mini-btn {
-  border: 1px solid var(--line); background: transparent;
-  border-radius: 6px; padding: 6px 8px; font-size: 10px; color: var(--muted);
-}
-.mini-btn:hover { color: var(--text); border-color: #444; }
+.chat{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.chat-head{height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line)}
+.chat-head h2{font-size:14px;font-weight:600}
+.chat-head small{color:var(--faint);font-size:10px;display:block;margin-top:2px}
+.messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:94%;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line-soft);color:#e8e8e8}
+.msg.user{align-self:flex-end;background:#1f1f1f;border:1px solid #2e2e2e}
+.msg.system{align-self:center;max-width:100%;background:transparent;border:0;color:var(--faint);font-size:11px;text-align:center;padding:4px}
+.compose{flex-shrink:0;padding:12px 14px 16px;border-top:1px solid var(--line)}
+.compose-box{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px}
+.compose-box:focus-within{border-color:#3d3d3d}
+.compose textarea{flex:1;min-height:44px;max-height:140px;border:0;outline:0;resize:vertical;background:transparent;padding:8px 6px;font-size:13px;line-height:1.45}
+.compose textarea::placeholder{color:var(--faint)}
+.send{width:40px;height:40px;border:0;border-radius:10px;background:#f0f0f0;color:#0a0a0a;font-size:16px;font-weight:600;flex-shrink:0}
+.send:hover{background:#fff}
+.send:disabled{opacity:.4;cursor:wait}
+.compose-hint{margin-top:8px;font-size:10px;color:var(--faint);display:flex;justify-content:space-between;gap:8px}
 
-.approval {
-  border-color: #3a3420;
-  background: linear-gradient(180deg, #16140e, var(--panel));
-}
-.approval .card-head span { color: var(--warn); }
-.approval-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-.btn-primary {
-  border: 0; border-radius: 8px; padding: 10px 14px;
-  background: #f0f0f0; color: #0a0a0a; font-size: 12px; font-weight: 600;
-}
-.btn-primary:hover { background: #fff; }
-.btn-primary:disabled { opacity: .45; cursor: wait; }
-.btn-secondary {
-  border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px;
-  background: transparent; font-size: 12px; color: var(--muted);
-}
-.btn-secondary:hover { color: var(--text); border-color: #444; }
+.memory-list{display:grid;gap:8px}
+.memory-item{border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;background:var(--panel-2);font-size:12px;color:#ccc}
+.memory-item .k{color:var(--faint);font-size:10px;margin-bottom:4px;letter-spacing:.06em}
 
-.ctx-bar {
-  border: 1px solid var(--line); border-radius: 10px;
-  background: var(--panel); padding: 12px 14px;
-  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
-}
-.ctx-item { font-size: 11px; color: var(--muted); }
-.ctx-item strong { color: var(--text); font-weight: 500; }
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.loading{color:var(--faint);font-size:12px;padding:12px 0}
 
-/* RIGHT CHAT */
-.chat {
-  border-left: 1px solid var(--line);
-  background: var(--panel);
-  display: flex; flex-direction: column;
-  min-height: 0;
+@media(max-width:960px){
+  .app{grid-template-columns:1fr}
+  .sidebar,.workspace{display:none}
+  .app.show-nav .sidebar{display:flex;position:fixed;inset:0;z-index:40}
+  .app.show-work .workspace{display:flex;position:fixed;inset:0;z-index:30;background:var(--bg)}
+  .chat{border-left:0}
+  .mobile-bar{display:flex!important;position:fixed;bottom:0;left:0;right:0;z-index:45;border-top:1px solid var(--line);background:var(--panel);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .mobile-bar button{flex:1;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:12px;font-size:12px;color:var(--muted)}
+  .mobile-bar button.on{color:var(--text);border-color:#444}
+  .compose{padding-bottom:72px}
 }
-.chat-head {
-  height: 56px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-}
-.chat-head h2 { font-size: 14px; font-weight: 600; }
-.chat-head small { color: var(--faint); font-size: 10px; display: block; margin-top: 2px; }
-
-.messages {
-  flex: 1; overflow: auto; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.msg {
-  max-width: 94%; padding: 12px 14px; border-radius: 12px;
-  font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
-}
-.msg.bot {
-  align-self: flex-start;
-  background: var(--panel-2); border: 1px solid var(--line-soft);
-  color: #e8e8e8;
-}
-.msg.user {
-  align-self: flex-end;
-  background: #1f1f1f; border: 1px solid #2e2e2e;
-}
-.msg.system {
-  align-self: center; max-width: 100%;
-  background: transparent; border: 0; color: var(--faint);
-  font-size: 11px; text-align: center; padding: 4px;
-}
-
-.compose {
-  flex-shrink: 0; padding: 12px 14px 16px;
-  border-top: 1px solid var(--line);
-}
-.compose-box {
-  display: flex; gap: 8px; align-items: flex-end;
-  border: 1px solid var(--line); border-radius: 12px;
-  background: var(--bg); padding: 8px;
-}
-.compose-box:focus-within { border-color: #3d3d3d; }
-.compose textarea {
-  flex: 1; min-height: 44px; max-height: 140px;
-  border: 0; outline: 0; resize: vertical;
-  background: transparent; padding: 8px 6px;
-  font-size: 13px; line-height: 1.45;
-}
-.compose textarea::placeholder { color: var(--faint); }
-.send {
-  width: 40px; height: 40px; border: 0; border-radius: 10px;
-  background: #f0f0f0; color: #0a0a0a; font-size: 16px; font-weight: 600;
-  flex-shrink: 0;
-}
-.send:hover { background: #fff; }
-.send:disabled { opacity: .4; cursor: wait; }
-.compose-hint {
-  margin-top: 8px; font-size: 10px; color: var(--faint);
-  display: flex; justify-content: space-between; gap: 8px;
-}
-
-/* MEMORY PANEL (simple) */
-.memory-list { display: grid; gap: 8px; }
-.memory-item {
-  border: 1px solid var(--line-soft); border-radius: 8px;
-  padding: 10px 12px; background: var(--panel-2);
-  font-size: 12px; color: #ccc;
-}
-.memory-item .k { color: var(--faint); font-size: 10px; margin-bottom: 4px; letter-spacing: .06em; }
-
-/* MOBILE */
-@media (max-width: 960px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar, .workspace { display: none; }
-  .app.show-nav .sidebar { display: flex; position: fixed; inset: 0; z-index: 40; }
-  .app.show-work .workspace { display: flex; position: fixed; inset: 0; z-index: 30; background: var(--bg); }
-  .chat { border-left: 0; }
-  .mobile-bar {
-    display: flex !important;
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-    border-top: 1px solid var(--line); background: var(--panel);
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-  .mobile-bar button {
-    flex: 1; border: 1px solid var(--line); background: var(--panel-2);
-    border-radius: 10px; padding: 12px; font-size: 12px; color: var(--muted);
-  }
-  .mobile-bar button.on { color: var(--text); border-color: #444; }
-  .compose { padding-bottom: 72px; }
-}
-.mobile-bar { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
+.mobile-bar{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <section class="login" id="login">
   <div class="login-card">
     <div class="login-brand">KAGEBOZHU</div>
     <h1>Жмых</h1>
-    <p>Персональный музыкальный ИИ. Подключи Spotify — и поручай задачи обычным языком. Без второго плеера.</p>
+    <p>Персональный музыкальный ИИ. Подключи Spotify — плейлисты, анализ и задачи обычным языком. Без второго плеера.</p>
     <button class="btn-spotify" id="loginBtn" type="button">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.18.48.66.3 1.02zm1.44-3.18c-.3.42-.84.6-1.26.3-3.24-1.98-8.16-2.58-11.94-1.38-.48.12-1.02-.12-1.14-.66-.12-.48.12-1.02.66-1.14 4.38-1.32 9.76-.66 13.46 1.62.36.18.54.78.22 1.26zm.12-3.3C15.24 8.4 8.82 8.16 5.16 9.3c-.6.18-1.2-.18-1.38-.72-.18-.6.18-1.2.72-1.38 4.26-1.26 11.28-1.02 15.72 1.62.54.3.72 1.02.42 1.56-.3.42-1.02.6-1.56.3z"/></svg>
       Continue with Spotify
     </button>
     <div class="login-error" id="loginError"></div>
-    <div class="login-foot">
-      <span>AI OPERATOR</span>
-      <span>SPOTIFY CONTEXT</span>
-    </div>
+    <div class="login-foot"><span>AI OPERATOR</span><span>SPOTIFY CONTEXT</span></div>
   </div>
 </section>
 
-<!-- APP -->
 <div class="app" id="app">
   <aside class="sidebar">
     <div class="side-brand">KAGEBOZHU</div>
-
     <div class="side-section">
       <div class="side-label">Диалоги</div>
-      <button class="nav-btn active" type="button" data-nav="chat" id="navNew">
-        <span class="dot"></span> Новый диалог
-      </button>
-      <button class="nav-btn" type="button" data-nav="history" disabled title="Скоро">
-        <span class="dot"></span> История
-      </button>
+      <button class="nav-btn active" type="button" data-nav="chat"><span class="dot"></span> Новый диалог</button>
     </div>
-
     <div class="side-section">
       <div class="side-label">Модули</div>
-      <button class="nav-btn" type="button" data-nav="workspace">
-        <span class="dot"></span> Рабочая зона
-      </button>
-      <button class="nav-btn" type="button" data-nav="memory">
-        <span class="dot"></span> Музыкальная память
-      </button>
-      <button class="nav-btn" type="button" data-nav="context">
-        <span class="dot"></span> Spotify-контекст
-      </button>
+      <button class="nav-btn" type="button" data-nav="playlists"><span class="dot"></span> Плейлисты</button>
+      <button class="nav-btn" type="button" data-nav="workspace"><span class="dot"></span> Рабочая зона</button>
+      <button class="nav-btn" type="button" data-nav="memory"><span class="dot"></span> Музыкальная память</button>
+      <button class="nav-btn" type="button" data-nav="context"><span class="dot"></span> Spotify-контекст</button>
     </div>
-
     <div class="side-section">
       <div class="side-label">Система</div>
-      <button class="nav-btn" type="button" id="btnSync">
-        <span class="dot"></span> Синхронизация
-      </button>
-      <button class="nav-btn" type="button" id="btnLogout">
-        <span class="dot"></span> Выйти
-      </button>
+      <button class="nav-btn" type="button" id="btnSync"><span class="dot"></span> Синхронизация</button>
+      <button class="nav-btn" type="button" id="btnLogout"><span class="dot"></span> Выйти</button>
     </div>
-
     <div class="side-foot">
       <div class="user-chip">
         <div class="av" id="userAv">?</div>
@@ -426,24 +205,13 @@ a { color: inherit; text-decoration: none; }
     <header class="ws-header">
       <div>
         <div class="ws-title" id="wsTitle">Рабочая зона</div>
-        <div class="ws-sub" id="wsSub">Результаты Жмыха · черновики · подтверждения</div>
+        <div class="ws-sub" id="wsSub">Плейлисты · результаты · подтверждения</div>
       </div>
       <div class="ws-actions">
         <span class="badge" id="connBadge">SPOTIFY</span>
       </div>
     </header>
-    <div class="ws-body" id="wsBody">
-      <div class="empty-state" id="emptyState">
-        <h2>Жмых думает за тебя</h2>
-        <p>Не клон Spotify. Пиши задачу в чат справа — анализ, подбор, переходы, правки плейлиста. Изменения в Spotify только после твоего «ок».</p>
-        <div class="prompt-grid">
-          <button class="prompt-chip" type="button" data-prompt="Изучи мой музыкальный вкус по топу и недавним трекам. Кратко опиши профиль и чего не хватает.">Изучи мой вкус и скажи, чего не хватает</button>
-          <button class="prompt-chip" type="button" data-prompt="Покажи мои плейлисты и предложи, какой лучше взять в работу первым.">Какой плейлист взять в работу?</button>
-          <button class="prompt-chip" type="button" data-prompt="Найди 10 треков в духе моего топа, которых ещё нет в сохранённых.">10 треков, которых у меня ещё нет</button>
-          <button class="prompt-chip" type="button" data-prompt="Проверь недавние прослушивания на повторы и однообразие.">Проверь недавние на однообразие</button>
-        </div>
-      </div>
-    </div>
+    <div class="ws-body" id="wsBody"></div>
   </main>
 
   <section class="chat">
@@ -475,474 +243,593 @@ a { color: inherit; text-decoration: none; }
 </div>
 
 <script>
-(function () {
-  "use strict";
+(function(){
+"use strict";
 
-  /* ——— Spotify PKCE (browser) ——— */
-  const CLIENT_ID = "b39bc37b300e48c1821587bac7132cef";
-  const REDIRECT_URI = window.location.origin + "/";
-  const SCOPES = [
-    "user-read-private",
-    "user-read-email",
-    "user-read-recently-played",
-    "user-top-read",
-    "user-library-read",
-    "playlist-read-private",
-    "playlist-read-collaborative",
-    "playlist-modify-public",
-    "playlist-modify-private",
-    "user-follow-read"
-  ].join(" ");
+const CLIENT_ID = "b39bc37b300e48c1821587bac7132cef";
+const REDIRECT_URI = window.location.origin + "/";
+const SCOPES = [
+  "user-read-private","user-read-email","user-read-recently-played","user-top-read",
+  "user-library-read","playlist-read-private","playlist-read-collaborative",
+  "playlist-modify-public","playlist-modify-private","user-follow-read"
+].join(" ");
 
-  const $ = (id) => document.getElementById(id);
-  const state = {
-    profile: null,
-    token: null,
-    history: [],
-    view: "chat",
-    memory: loadMemory(),
-    context: null,
-    pendingApproval: null
+const $ = (id) => document.getElementById(id);
+const state = {
+  profile: null,
+  token: null,
+  history: [],
+  memory: loadMem(),
+  context: null,
+  playlists: [],
+  selectedPlaylist: null, // {id,name,tracks:[],total,...}
+  view: "playlists"
+};
+
+function loadMem(){ try{return JSON.parse(localStorage.getItem("kage.musicMemory.v1")||"{}")}catch{return{}} }
+function saveMem(){ try{localStorage.setItem("kage.musicMemory.v1",JSON.stringify(state.memory))}catch{} }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+function randomString(n){
+  const c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  const a=crypto.getRandomValues(new Uint8Array(n));
+  return Array.from(a,x=>c[x%c.length]).join("");
+}
+async function sha256(plain){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode(plain)); }
+function base64url(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+
+async function startLogin(){
+  const btn=$("loginBtn"); btn.disabled=true; btn.textContent="Connecting…";
+  $("loginError").classList.remove("show");
+  try{
+    const verifier=randomString(64);
+    sessionStorage.setItem("spotify_verifier", verifier);
+    const challenge=base64url(await sha256(verifier));
+    const params=new URLSearchParams({
+      client_id:CLIENT_ID, response_type:"code", redirect_uri:REDIRECT_URI,
+      code_challenge_method:"S256", code_challenge:challenge, scope:SCOPES
+    });
+    location.href="https://accounts.spotify.com/authorize?"+params;
+  }catch{
+    showLoginError("Не удалось начать вход.");
+    btn.disabled=false; btn.textContent="Continue with Spotify";
+  }
+}
+function showLoginError(msg){ const el=$("loginError"); el.textContent=msg; el.classList.add("show"); }
+
+async function handleCallback(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get("code"), err=params.get("error");
+  if(err){ showLoginError("Вход отменён."); history.replaceState({},"","/"); return false; }
+  if(!code) return false;
+  const verifier=sessionStorage.getItem("spotify_verifier");
+  if(!verifier){ showLoginError("Сессия авторизации потеряна."); history.replaceState({},"","/"); return false; }
+  $("loginBtn").disabled=true; $("loginBtn").textContent="Loading…";
+  try{
+    const res=await fetch("https://accounts.spotify.com/api/token",{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams({
+        client_id:CLIENT_ID, grant_type:"authorization_code", code,
+        redirect_uri:REDIRECT_URI, code_verifier:verifier
+      })
+    });
+    const tokens=await res.json();
+    if(!res.ok||!tokens.access_token) throw new Error(tokens.error_description||"token failed");
+    sessionStorage.setItem("spotify_access_token", tokens.access_token);
+    if(tokens.refresh_token) sessionStorage.setItem("spotify_refresh_token", tokens.refresh_token);
+    sessionStorage.removeItem("spotify_verifier");
+    history.replaceState({},"","/");
+    await loadProfile(tokens.access_token);
+    return true;
+  }catch(e){
+    showLoginError("Не удалось войти: "+e.message);
+    history.replaceState({},"","/");
+    return false;
+  }
+}
+
+async function loadProfile(token){
+  const res=await fetch("https://api.spotify.com/v1/me",{headers:{Authorization:"Bearer "+token}});
+  if(!res.ok) throw new Error("Профиль Spotify недоступен");
+  const user=await res.json();
+  sessionStorage.setItem("spotify_profile", JSON.stringify(user));
+  enterApp(user, token);
+}
+
+async function spotifyApi(path, options={}){
+  const token=state.token||sessionStorage.getItem("spotify_access_token");
+  if(!token) throw new Error("Нет сессии Spotify");
+  const res=await fetch("https://api.spotify.com/v1"+path,{
+    ...options,
+    headers:{
+      Authorization:"Bearer "+token,
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    }
+  });
+  if(res.status===204) return null;
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){
+    const err=new Error(data.error?.message||("Spotify API "+res.status));
+    err.status=res.status;
+    throw err;
+  }
+  return data;
+}
+
+async function spotifyAll(path, maxItems=500){
+  const items=[];
+  let url=path;
+  while(url && items.length<maxItems){
+    const data=await spotifyApi(url);
+    const batch=data.items||[];
+    items.push(...batch);
+    if(!data.next) break;
+    url=data.next.replace("https://api.spotify.com/v1","");
+  }
+  return items.slice(0,maxItems);
+}
+
+async function buildContext(){
+  const ctx={
+    user: state.profile?{id:state.profile.id,name:state.profile.display_name,country:state.profile.country}:null,
+    topTracks:[], topArtists:[], recent:[], playlists:[], memory:state.memory,
+    selectedPlaylist: null
   };
+  try{
+    const [topT,topA,recent,pls]=await Promise.all([
+      spotifyApi("/me/top/tracks?limit=20&time_range=medium_term").catch(()=>null),
+      spotifyApi("/me/top/artists?limit=15&time_range=medium_term").catch(()=>null),
+      spotifyApi("/me/player/recently-played?limit=20").catch(()=>null),
+      spotifyApi("/me/playlists?limit=50").catch(()=>null)
+    ]);
+    ctx.topTracks=(topT?.items||[]).map(t=>({name:t.name,artists:(t.artists||[]).map(a=>a.name).join(", "),id:t.id,uri:t.uri}));
+    ctx.topArtists=(topA?.items||[]).map(a=>({name:a.name,genres:(a.genres||[]).slice(0,4),id:a.id}));
+    ctx.recent=(recent?.items||[]).map(x=>({name:x.track?.name,artists:(x.track?.artists||[]).map(a=>a.name).join(", "),id:x.track?.id}));
+    const plItems=pls?.items||[];
+    state.playlists=plItems.map(p=>({
+      id:p.id, name:p.name, total:p.tracks?.total||0, public:p.public,
+      owner:p.owner?.display_name||p.owner?.id||"",
+      image:p.images?.[0]?.url||"",
+      description:p.description||""
+    }));
+    ctx.playlists=state.playlists.map(p=>({id:p.id,name:p.name,tracks:p.total,public:p.public}));
+  }catch(e){ ctx.error=e.message; }
 
-  function loadMemory() {
-    try { return JSON.parse(localStorage.getItem("kage.musicMemory.v1") || "{}"); }
-    catch { return {}; }
-  }
-  function saveMemory() {
-    try { localStorage.setItem("kage.musicMemory.v1", JSON.stringify(state.memory)); } catch {}
-  }
-
-  function randomString(n) {
-    const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-    const a = crypto.getRandomValues(new Uint8Array(n));
-    return Array.from(a, (x) => c[x % c.length]).join("");
-  }
-  async function sha256(plain) {
-    const data = new TextEncoder().encode(plain);
-    return crypto.subtle.digest("SHA-256", data);
-  }
-  function base64url(buf) {
-    return btoa(String.fromCharCode(...new Uint8Array(buf)))
-      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  async function startLogin() {
-    const btn = $("loginBtn");
-    btn.disabled = true;
-    btn.textContent = "Connecting…";
-    $("loginError").classList.remove("show");
-    try {
-      const verifier = randomString(64);
-      const challenge = base64url(await sha256(verifier));
-      sessionStorage.setItem("spotify_verifier", verifier);
-      const params = new URLSearchParams({
-        client_id: CLIENT_ID,
-        response_type: "code",
-        redirect_uri: REDIRECT_URI,
-        code_challenge_method: "S256",
-        code_challenge: challenge,
-        scope: SCOPES
-      });
-      location.href = "https://accounts.spotify.com/authorize?" + params;
-    } catch (e) {
-      showLoginError("Не удалось начать вход.");
-      btn.disabled = false;
-      btn.textContent = "Continue with Spotify";
-    }
-  }
-
-  function showLoginError(msg) {
-    const el = $("loginError");
-    el.textContent = msg;
-    el.classList.add("show");
-  }
-
-  async function handleCallback() {
-    const params = new URLSearchParams(location.search);
-    const code = params.get("code");
-    const err = params.get("error");
-    if (err) {
-      showLoginError("Вход отменён.");
-      history.replaceState({}, "", "/");
-      return false;
-    }
-    if (!code) return false;
-    const verifier = sessionStorage.getItem("spotify_verifier");
-    if (!verifier) {
-      showLoginError("Сессия авторизации потеряна.");
-      history.replaceState({}, "", "/");
-      return false;
-    }
-    $("loginBtn").disabled = true;
-    $("loginBtn").textContent = "Loading…";
-    try {
-      const res = await fetch("https://accounts.spotify.com/api/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: CLIENT_ID,
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: REDIRECT_URI,
-          code_verifier: verifier
-        })
-      });
-      const tokens = await res.json();
-      if (!res.ok || !tokens.access_token) throw new Error(tokens.error_description || "token failed");
-      sessionStorage.setItem("spotify_access_token", tokens.access_token);
-      if (tokens.refresh_token) sessionStorage.setItem("spotify_refresh_token", tokens.refresh_token);
-      sessionStorage.removeItem("spotify_verifier");
-      history.replaceState({}, "", "/");
-      await loadProfile(tokens.access_token);
-      return true;
-    } catch (e) {
-      showLoginError("Не удалось войти: " + e.message);
-      history.replaceState({}, "", "/");
-      return false;
-    }
-  }
-
-  async function loadProfile(token) {
-    const res = await fetch("https://api.spotify.com/v1/me", {
-      headers: { Authorization: "Bearer " + token }
-    });
-    if (!res.ok) throw new Error("Профиль Spotify недоступен");
-    const user = await res.json();
-    sessionStorage.setItem("spotify_profile", JSON.stringify(user));
-    enterApp(user, token);
-  }
-
-  async function spotifyApi(path, options = {}) {
-    const token = state.token || sessionStorage.getItem("spotify_access_token");
-    if (!token) throw new Error("Нет сессии Spotify");
-    const res = await fetch("https://api.spotify.com/v1" + path, {
-      ...options,
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      }
-    });
-    if (res.status === 204) return null;
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const err = new Error(data.error?.message || "Spotify API " + res.status);
-      err.status = res.status;
-      throw err;
-    }
-    return data;
-  }
-
-  async function buildContext() {
-    const ctx = {
-      user: state.profile ? {
-        id: state.profile.id,
-        name: state.profile.display_name,
-        country: state.profile.country
-      } : null,
-      topTracks: [],
-      topArtists: [],
-      recent: [],
-      playlists: [],
-      memory: state.memory
+  if(state.selectedPlaylist){
+    ctx.selectedPlaylist={
+      id: state.selectedPlaylist.id,
+      name: state.selectedPlaylist.name,
+      total: state.selectedPlaylist.total,
+      tracks: (state.selectedPlaylist.tracks||[]).slice(0,80).map(t=>({
+        name:t.name, artists:t.artists, album:t.album, uri:t.uri, id:t.id
+      }))
     };
-    try {
-      const [topT, topA, recent, pls] = await Promise.all([
-        spotifyApi("/me/top/tracks?limit=20&time_range=medium_term").catch(() => null),
-        spotifyApi("/me/top/artists?limit=15&time_range=medium_term").catch(() => null),
-        spotifyApi("/me/player/recently-played?limit=20").catch(() => null),
-        spotifyApi("/me/playlists?limit=30").catch(() => null)
-      ]);
-      ctx.topTracks = (topT?.items || []).map((t) => ({
-        name: t.name,
-        artists: (t.artists || []).map((a) => a.name).join(", "),
-        id: t.id,
-        uri: t.uri
-      }));
-      ctx.topArtists = (topA?.items || []).map((a) => ({
-        name: a.name,
-        genres: (a.genres || []).slice(0, 4),
-        id: a.id
-      }));
-      ctx.recent = (recent?.items || []).map((x) => ({
-        name: x.track?.name,
-        artists: (x.track?.artists || []).map((a) => a.name).join(", "),
-        id: x.track?.id
-      }));
-      ctx.playlists = (pls?.items || []).map((p) => ({
-        id: p.id,
-        name: p.name,
-        tracks: p.tracks?.total,
-        public: p.public
-      }));
-    } catch (e) {
-      ctx.error = e.message;
-    }
-    state.context = ctx;
-    return ctx;
   }
+  state.context=ctx;
+  return ctx;
+}
 
-  function enterApp(user, token) {
-    state.profile = user;
-    state.token = token;
-    $("login").classList.add("hidden");
-    $("app").classList.add("open");
+function enterApp(user, token){
+  state.profile=user; state.token=token;
+  $("login").classList.add("hidden");
+  $("app").classList.add("open");
+  const name=user.display_name||"User";
+  $("userName").textContent=name;
+  $("userSub").textContent=user.id||"Spotify";
+  if(user.images?.[0]?.url) $("userAv").outerHTML=`<img id="userAv" src="${user.images[0].url}" alt="">`;
+  else $("userAv").textContent=name.charAt(0).toUpperCase();
+  $("connBadge").textContent="SPOTIFY · ON";
+  $("connBadge").classList.add("on");
+  addMsg("system","Жмых готов. Открой плейлисты в рабочей зоне или сразу поставь задачу.");
+  buildContext().then(()=>{
+    $("chatStatus").textContent="Контекст загружен";
+    showPlaylistsView();
+    setNav("playlists");
+  }).catch(()=>{ $("chatStatus").textContent="Контекст частично недоступен"; showHomeEmpty(); });
+}
 
-    const name = user.display_name || "User";
-    $("userName").textContent = name;
-    $("userSub").textContent = user.id || "Spotify";
-    if (user.images?.[0]?.url) {
-      $("userAv").outerHTML = `<img id="userAv" src="${user.images[0].url}" alt="">`;
-    } else {
-      $("userAv").textContent = name.charAt(0).toUpperCase();
-    }
-    $("connBadge").textContent = "SPOTIFY · ON";
-    $("connBadge").classList.add("on");
+/* ——— messages ——— */
+function addMsg(role,text){
+  const box=$("messages");
+  const el=document.createElement("div");
+  el.className="msg "+role;
+  el.textContent=text;
+  box.appendChild(el);
+  box.scrollTop=box.scrollHeight;
+  return el;
+}
 
-    addMsg("system", "Жмых готов. Spotify подключён как источник контекста — не как второй плеер.");
-    buildContext().then(() => {
-      $("chatStatus").textContent = "Контекст загружен";
-      renderContextCard();
-    }).catch(() => {
-      $("chatStatus").textContent = "Контекст частично недоступен";
-    });
-  }
-
-  /* ——— UI messages ——— */
-  function addMsg(role, text) {
-    const box = $("messages");
-    const el = document.createElement("div");
-    el.className = "msg " + role;
-    el.textContent = text;
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
-    return el;
-  }
-
-  function setWorkspace(html, title, sub) {
-    $("emptyState")?.remove();
-    if (title) $("wsTitle").textContent = title;
-    if (sub) $("wsSub").textContent = sub;
-    const body = $("wsBody");
-    if (typeof html === "string") body.innerHTML = html;
-    else {
-      body.replaceChildren();
-      if (html) body.appendChild(html);
-    }
-  }
-
-  function renderContextCard() {
-    const c = state.context;
-    if (!c) return;
-    const wrap = document.createElement("div");
-    wrap.className = "ctx-bar";
-    wrap.innerHTML =
-      `<div class="ctx-item"><strong>${c.topTracks.length}</strong> топ-треков</div>` +
-      `<div class="ctx-item"><strong>${c.topArtists.length}</strong> топ-артистов</div>` +
-      `<div class="ctx-item"><strong>${c.playlists.length}</strong> плейлистов</div>` +
-      `<div class="ctx-item"><strong>${c.recent.length}</strong> недавних</div>`;
-    // only inject if workspace is empty-ish
-    if (!$("wsBody").querySelector(".card") && !$("wsBody").querySelector(".ctx-bar")) {
-      const empty = $("emptyState");
-      if (empty) $("wsBody").insertBefore(wrap, empty);
-      else $("wsBody").prepend(wrap);
-    }
-  }
-
-  function renderMemoryView() {
-    const m = state.memory;
-    const keys = Object.keys(m);
-    let html = `<div class="card"><div class="card-head"><h3>Музыкальная память</h3><span>локально · правится вручную позже</span></div><div class="card-body">`;
-    if (!keys.length) {
-      html += `<p style="color:var(--muted);font-size:13px">Пока пусто. Жмых будет сохранять устойчивые предпочтения из диалогов (этап 4). Сейчас можно задать вручную через чат: «запомни, что не люблю слишком поп-звучание».</p>`;
-    } else {
-      html += `<div class="memory-list">`;
-      keys.forEach((k) => {
-        html += `<div class="memory-item"><div class="k">${escapeHtml(k)}</div>${escapeHtml(String(m[k]))}</div>`;
-      });
-      html += `</div>`;
-    }
-    html += `</div></div>`;
-    setWorkspace(html, "Музыкальная память", "Долговременные предпочтения");
-  }
-
-  function renderContextView() {
-    const c = state.context;
-    if (!c) {
-      setWorkspace(`<div class="card"><div class="card-body"><p>Контекст ещё не загружен.</p></div></div>`, "Spotify-контекст");
-      return;
-    }
-    const tracks = (c.topTracks || []).slice(0, 12).map((t, i) =>
-      `<li><span class="n">${i + 1}</span><div><div class="t">${escapeHtml(t.name)}</div><div class="a">${escapeHtml(t.artists)}</div></div><span></span></li>`
-    ).join("");
-    const pls = (c.playlists || []).slice(0, 10).map((p) =>
-      `<li><span class="n">·</span><div><div class="t">${escapeHtml(p.name)}</div><div class="a">${p.tracks ?? "?"} треков</div></div><span></span></li>`
-    ).join("");
-    setWorkspace(
-      `<div class="card"><div class="card-head"><h3>Топ треков</h3><span>medium_term</span></div><div class="card-body"><ol class="track-list">${tracks || "<p style='color:var(--muted)'>Нет данных</p>"}</ol></div></div>` +
-      `<div class="card"><div class="card-head"><h3>Плейлисты</h3><span>первые 10</span></div><div class="card-body"><ol class="track-list">${pls || "<p style='color:var(--muted)'>Нет данных</p>"}</ol></div></div>`,
-      "Spotify-контекст",
-      "То, что Жмых видит для анализа — не копия библиотеки"
-    );
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-    );
-  }
-
-  /* ——— Parse simple structured blocks from AI for workspace ——— */
-  function pushResultCard(title, bodyText, tracks) {
-    $("emptyState")?.remove();
-    const card = document.createElement("div");
-    card.className = "card";
-    let list = "";
-    if (tracks?.length) {
-      list = `<ol class="track-list" style="margin-top:12px">` + tracks.map((t, i) =>
-        `<li><span class="n">${i + 1}</span><div><div class="t">${escapeHtml(t.name || t)}</div><div class="a">${escapeHtml(t.artists || "")}</div></div><span></span></li>`
-      ).join("") + `</ol>`;
-    }
-    card.innerHTML = `<div class="card-head"><h3>${escapeHtml(title)}</h3><span>ответ Жмыха</span></div><div class="card-body"><p>${escapeHtml(bodyText)}</p>${list}</div>`;
-    $("wsBody").prepend(card);
-  }
-
-  /* ——— Chat / Zhmykh ——— */
-  async function sendToZhmykh(text) {
-    const waiting = addMsg("bot", "Думаю…");
-    $("sendBtn").disabled = true;
-    $("chatStatus").textContent = "Жмых работает…";
-    try {
-      if (!state.context) await buildContext();
-      const res = await fetch("/api/zhmykh", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          history: state.history.slice(-8),
-          spotifyContext: state.context
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Ошибка сервера " + res.status);
-      const reply = String(data.reply || "").trim();
-      if (!reply) throw new Error("Пустой ответ");
-      waiting.textContent = reply;
-      state.history.push({ role: "user", text }, { role: "model", text: reply });
-      if (state.history.length > 16) state.history.splice(0, state.history.length - 16);
-      $("chatStatus").textContent = "На связи · " + (data.model || "Gemini");
-      $("modelHint").textContent = data.model || "Gemini";
-      // Lightweight memory: detect "запомни"
-      if (/запомн/i.test(text)) {
-        state.memory["note_" + Date.now()] = text.slice(0, 300);
-        saveMemory();
-      }
-      pushResultCard("Последний ответ", reply.slice(0, 500) + (reply.length > 500 ? "…" : ""));
-    } catch (e) {
-      waiting.textContent = "Не удалось: " + e.message;
-      $("chatStatus").textContent = "Ошибка";
-    } finally {
-      $("sendBtn").disabled = false;
-      $("input").focus();
-    }
-  }
-
-  $("compose").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const text = $("input").value.trim();
-    if (!text || $("sendBtn").disabled) return;
-    $("input").value = "";
-    addMsg("user", text);
-    sendToZhmykh(text);
+function setNav(name){
+  document.querySelectorAll("[data-nav]").forEach(b=>{
+    b.classList.toggle("active", b.dataset.nav===name);
   });
+  state.view=name;
+}
 
-  $("input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      $("compose").requestSubmit();
-    }
+function ws(title, sub, node){
+  $("wsTitle").textContent=title;
+  $("wsSub").textContent=sub;
+  const body=$("wsBody");
+  body.replaceChildren();
+  if(typeof node==="string") body.innerHTML=node;
+  else if(node) body.appendChild(node);
+}
+
+function showHomeEmpty(){
+  ws("Рабочая зона","Результаты Жмыха · плейлисты · подтверждения",
+    `<div class="empty-state">
+      <h2>Жмых думает за тебя</h2>
+      <p>Выбери плейлист слева в «Плейлисты» или напиши задачу в чат. Spotify — контекст, не второй интерфейс.</p>
+      <div class="prompt-grid">
+        <button class="prompt-chip" type="button" data-prompt="Изучи мой музыкальный вкус по топу и недавним трекам. Кратко опиши профиль.">Изучи мой вкус</button>
+        <button class="prompt-chip" type="button" data-prompt="Покажи мои плейлисты и предложи, с какого начать работу.">С какого плейлиста начать?</button>
+        <button class="prompt-chip" type="button" data-prompt="Найди 10 треков в духе моего топа, которых ещё нет в сохранённых.">10 треков, которых нет</button>
+      </div>
+    </div>`
+  );
+  bindPrompts();
+}
+
+function bindPrompts(){
+  document.querySelectorAll("[data-prompt]").forEach(btn=>{
+    btn.onclick=()=>{ $("input").value=btn.getAttribute("data-prompt"); $("compose").requestSubmit(); };
   });
+}
 
-  document.querySelectorAll("[data-prompt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const p = btn.getAttribute("data-prompt");
-      $("input").value = p;
-      $("compose").requestSubmit();
-    });
-  });
-
-  $("btnClearChat").onclick = () => {
-    $("messages").replaceChildren();
-    state.history = [];
-    addMsg("system", "Диалог очищен. Контекст Spotify сохранён.");
-  };
-
-  $("btnSync").onclick = async () => {
-    $("chatStatus").textContent = "Синхронизация…";
-    try {
+/* ——— PLAYLISTS ——— */
+function showPlaylistsView(){
+  setNav("playlists");
+  const filterId="plFilter";
+  const root=document.createElement("div");
+  root.innerHTML=`
+    <div class="toolbar">
+      <input class="search-input" id="${filterId}" placeholder="Фильтр по названию…">
+      <button class="btn-secondary" type="button" id="plRefresh">Обновить</button>
+    </div>
+    <div id="plActiveSlot"></div>
+    <div class="pl-grid" id="plGrid"></div>
+    <p class="muted" id="plHint" style="margin-top:8px"></p>
+  `;
+  ws("Плейлисты Spotify","Просмотр и выбор плейлиста для работы с Жмыхом", root);
+  renderActiveBanner();
+  renderPlaylistGrid();
+  $("plRefresh").onclick=async()=>{
+    $("plHint").textContent="Обновляю…";
+    try{
       await buildContext();
-      renderContextCard();
-      addMsg("system", "Контекст Spotify обновлён.");
-      $("chatStatus").textContent = "Контекст обновлён";
-    } catch (e) {
-      addMsg("system", "Синхронизация: " + e.message);
-    }
+      renderPlaylistGrid();
+      $("plHint").textContent="Обновлено · "+state.playlists.length+" плейлистов";
+    }catch(e){ $("plHint").textContent=e.message; }
   };
+  $(filterId).oninput=()=>renderPlaylistGrid($(filterId).value.trim().toLowerCase());
+}
 
-  $("btnLogout").onclick = () => {
-    sessionStorage.removeItem("spotify_access_token");
-    sessionStorage.removeItem("spotify_refresh_token");
-    sessionStorage.removeItem("spotify_profile");
-    location.reload();
+function renderActiveBanner(){
+  const slot=$("plActiveSlot");
+  if(!slot) return;
+  slot.replaceChildren();
+  if(!state.selectedPlaylist) return;
+  const pl=state.selectedPlaylist;
+  const bar=document.createElement("div");
+  bar.className="active-pl";
+  bar.innerHTML=`
+    <div>
+      <div class="label">В работе у Жмыха</div>
+      <div class="title">${esc(pl.name)}</div>
+      <div class="meta">${pl.tracks?.length||0} / ${pl.total||"?"} треков загружено</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn-secondary" type="button" id="btnOpenSelected">Открыть</button>
+      <button class="btn-secondary" type="button" id="btnClearSelected">Снять</button>
+      <button class="btn-primary" type="button" id="btnAskAnalyze">Анализ →</button>
+    </div>`;
+  slot.appendChild(bar);
+  $("btnOpenSelected").onclick=()=>openPlaylist(pl.id, pl.name, pl.total);
+  $("btnClearSelected").onclick=()=>{
+    state.selectedPlaylist=null;
+    if(state.context) state.context.selectedPlaylist=null;
+    renderActiveBanner();
+    addMsg("system","Плейлист снят с контекста Жмыха.");
   };
+  $("btnAskAnalyze").onclick=()=>{
+    $("input").value=`Изучи плейлист «${pl.name}»: структура, артисты, повторы, слабые места и что улучшить. Не выдумывай BPM и аудиофичи.`;
+    $("compose").requestSubmit();
+  };
+}
 
-  $("loginBtn").onclick = startLogin;
-
-  // Nav
-  document.querySelectorAll("[data-nav]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.disabled) return;
-      document.querySelectorAll("[data-nav]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const nav = btn.dataset.nav;
-      if (nav === "memory") renderMemoryView();
-      else if (nav === "context") renderContextView();
-      else if (nav === "workspace") {
-        $("wsTitle").textContent = "Рабочая зона";
-        $("wsSub").textContent = "Результаты Жмыха · черновики · подтверждения";
-      }
-      // mobile
-      document.getElementById("app").classList.remove("show-nav");
-      if (nav === "workspace" || nav === "memory" || nav === "context") {
-        document.getElementById("app").classList.add("show-work");
-      }
-    });
+function renderPlaylistGrid(filter=""){
+  const grid=$("plGrid");
+  if(!grid) return;
+  grid.replaceChildren();
+  const list=state.playlists.filter(p=>!filter || p.name.toLowerCase().includes(filter));
+  if(!list.length){
+    grid.innerHTML=`<p class="muted">${state.playlists.length?"Ничего не найдено.":"Плейлисты ещё не загружены. Нажми «Обновить»."}</p>`;
+    return;
+  }
+  list.forEach(p=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="pl-card"+(state.selectedPlaylist?.id===p.id?" active":"");
+    btn.innerHTML=`
+      <div class="name">${esc(p.name)}</div>
+      <div class="meta">${p.total} треков${p.public?"":" · private"}</div>
+      <div class="owner">${esc(p.owner||"")}</div>`;
+    btn.onclick=()=>openPlaylist(p.id, p.name, p.total);
+    grid.appendChild(btn);
   });
+  const hint=$("plHint");
+  if(hint) hint.textContent=list.length+" из "+state.playlists.length;
+}
 
-  document.querySelectorAll("#mobileBar [data-mobile]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#mobileBar [data-mobile]").forEach((b) => b.classList.remove("on"));
-      btn.classList.add("on");
-      const app = $("app");
-      app.classList.remove("show-nav", "show-work");
-      if (btn.dataset.mobile === "nav") app.classList.add("show-nav");
-      if (btn.dataset.mobile === "work") app.classList.add("show-work");
-    });
-  });
+async function openPlaylist(id, name, total){
+  setNav("playlists");
+  ws(name||"Плейлист", "Загрузка треков…", `<p class="loading">Тяну треки из Spotify…</p>`);
+  try{
+    const items=await spotifyAll(`/playlists/${encodeURIComponent(id)}/tracks?limit=100`, 500);
+    const tracks=items.map(x=>{
+      const t=x.track||{};
+      return {
+        id:t.id||"",
+        uri:t.uri||"",
+        name:t.name||"Без названия",
+        artists:(t.artists||[]).map(a=>a.name).join(", "),
+        album:t.album?.name||"",
+        duration_ms:t.duration_ms||0,
+        url:t.external_urls?.spotify||""
+      };
+    }).filter(t=>t.name);
 
-  /* boot */
-  (async function init() {
-    const ok = await handleCallback();
-    if (ok) return;
-    const token = sessionStorage.getItem("spotify_access_token");
-    const profile = JSON.parse(sessionStorage.getItem("spotify_profile") || "null");
-    if (token && profile) {
-      enterApp(profile, token);
-    } else {
-      $("login").classList.remove("hidden");
+    state.selectedPlaylist={ id, name, total: total??tracks.length, tracks };
+    if(state.context){
+      state.context.selectedPlaylist={
+        id, name, total: state.selectedPlaylist.total,
+        tracks: tracks.slice(0,80).map(t=>({name:t.name,artists:t.artists,album:t.album,uri:t.uri,id:t.id}))
+      };
     }
-  })();
+
+    renderPlaylistDetail();
+    addMsg("system", `В работе: «${name}» · ${tracks.length} треков. Жмых видит этот плейлист в контексте.`);
+  }catch(e){
+    ws(name||"Плейлист", "Ошибка", `<div class="card"><div class="card-body"><p>${esc(e.message)}</p>
+      <button class="btn-secondary" type="button" id="backPl">← К списку</button></div></div>`);
+    $("backPl").onclick=showPlaylistsView;
+  }
+}
+
+function renderPlaylistDetail(){
+  const pl=state.selectedPlaylist;
+  if(!pl){ showPlaylistsView(); return; }
+
+  const root=document.createElement("div");
+  root.innerHTML=`
+    <div class="active-pl">
+      <div>
+        <div class="label">В работе у Жмыха</div>
+        <div class="title">${esc(pl.name)}</div>
+        <div class="meta">${pl.tracks.length} треков загружено${pl.total && pl.total!==pl.tracks.length?" · в Spotify: "+pl.total:""}</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-secondary" type="button" id="backToGrid">← Все</button>
+        <button class="btn-secondary" type="button" id="askWeak">Слабые места</button>
+        <button class="btn-secondary" type="button" id="askOrder">Последовательность</button>
+        <button class="btn-primary" type="button" id="askFull">Полный анализ →</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" id="trackFilter" placeholder="Фильтр треков…">
+      <span class="muted" id="trackCount">${pl.tracks.length} треков</span>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Состав</h3><span>только просмотр · правки через Жмыха</span></div>
+      <div class="card-body"><ol class="track-list" id="trackOl"></ol></div>
+    </div>`;
+  ws(pl.name, "Плейлист Spotify · контекст для Жмыха", root);
+
+  const renderTracks=(q="")=>{
+    const ol=$("trackOl");
+    ol.replaceChildren();
+    const ql=q.toLowerCase();
+    const list=pl.tracks.filter(t=>!ql || `${t.name} ${t.artists} ${t.album}`.toLowerCase().includes(ql));
+    $("trackCount").textContent=list.length+" / "+pl.tracks.length;
+    list.forEach((t,i)=>{
+      const li=document.createElement("li");
+      const idx=pl.tracks.indexOf(t)+1;
+      li.innerHTML=`<span class="n">${idx}</span>
+        <div style="min-width:0"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists)}${t.album?" · "+esc(t.album):""}</div></div>
+        <div class="act">${t.url?`<a class="mini-btn" href="${esc(t.url)}" target="_blank" rel="noopener">Spotify</a>`:""}
+        <button class="mini-btn" type="button" data-ask="1">Жмыху</button></div>`;
+      li.querySelector("[data-ask]").onclick=()=>{
+        $("input").value=`В плейлисте «${pl.name}» трек «${t.name}» — ${t.artists}. Как он сидит в последовательности и чем его можно заменить или усилить соседство?`;
+        $("compose").requestSubmit();
+      };
+      ol.appendChild(li);
+    });
+  };
+  renderTracks();
+  $("trackFilter").oninput=e=>renderTracks(e.target.value.trim());
+  $("backToGrid").onclick=showPlaylistsView;
+  $("askFull").onclick=()=>{
+    $("input").value=`Изучи плейлист «${pl.name}» целиком: идентичность, артисты, повторы, начало/середина/конец, слабые переходы и 5 конкретных улучшений. Без выдуманных BPM.`;
+    $("compose").requestSubmit();
+  };
+  $("askWeak").onclick=()=>{
+    $("input").value=`В плейлисте «${pl.name}» найди слабые места: повторы, однообразие, резкие стыки. Дай список с номерами треков.`;
+    $("compose").requestSubmit();
+  };
+  $("askOrder").onclick=()=>{
+    $("input").value=`Предложи более сильную последовательность для «${pl.name}», сохранив характер. Опиши ключевые перестановки и почему.`;
+    $("compose").requestSubmit();
+  };
+}
+
+function renderMemoryView(){
+  setNav("memory");
+  const keys=Object.keys(state.memory);
+  let body=`<div class="card"><div class="card-head"><h3>Музыкальная память</h3><span>локально</span></div><div class="card-body">`;
+  if(!keys.length) body+=`<p class="muted">Пока пусто. Напиши Жмыху «запомни…» — заметка сохранится. Позже вынесем в KV.</p>`;
+  else{
+    body+=`<div class="memory-list">`;
+    keys.forEach(k=>{ body+=`<div class="memory-item"><div class="k">${esc(k)}</div>${esc(String(state.memory[k]))}</div>`; });
+    body+=`</div><div style="margin-top:12px"><button class="btn-secondary" type="button" id="memClear">Очистить память</button></div>`;
+  }
+  body+=`</div></div>`;
+  ws("Музыкальная память","Устойчивые предпочтения", body);
+  const c=$("memClear"); if(c) c.onclick=()=>{ state.memory={}; saveMem(); renderMemoryView(); };
+}
+
+function renderContextView(){
+  setNav("context");
+  const c=state.context;
+  if(!c){ ws("Spotify-контекст","",`<p class="muted">Ещё не загружен.</p>`); return; }
+  const top=(c.topTracks||[]).slice(0,12).map((t,i)=>`<li><span class="n">${i+1}</span><div><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists)}</div></div><span></span></li>`).join("");
+  ws("Spotify-контекст","То, что Жмых использует для анализа",
+    `<div class="ctx-bar">
+      <div class="ctx-item"><strong>${c.topTracks.length}</strong> топ-треков</div>
+      <div class="ctx-item"><strong>${c.topArtists.length}</strong> артистов</div>
+      <div class="ctx-item"><strong>${c.playlists.length}</strong> плейлистов</div>
+      <div class="ctx-item"><strong>${c.recent.length}</strong> недавних</div>
+      <div class="ctx-item">выбран: <strong>${c.selectedPlaylist?esc(c.selectedPlaylist.name):"—"}</strong></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>Топ треков</h3><span>medium_term</span></div>
+    <div class="card-body"><ol class="track-list">${top||"<p class='muted'>Нет данных</p>"}</ol></div></div>`
+  );
+}
+
+function showWorkspaceHome(){
+  setNav("workspace");
+  if(state.selectedPlaylist){ renderPlaylistDetail(); return; }
+  showHomeEmpty();
+}
+
+/* ——— Zhmykh ——— */
+async function sendToZhmykh(text){
+  const waiting=addMsg("bot","Думаю…");
+  $("sendBtn").disabled=true;
+  $("chatStatus").textContent="Жмых работает…";
+  try{
+    if(!state.context) await buildContext();
+    else if(state.selectedPlaylist){
+      state.context.selectedPlaylist={
+        id:state.selectedPlaylist.id,
+        name:state.selectedPlaylist.name,
+        total:state.selectedPlaylist.total,
+        tracks:(state.selectedPlaylist.tracks||[]).slice(0,80).map(t=>({name:t.name,artists:t.artists,album:t.album,uri:t.uri,id:t.id}))
+      };
+    }
+    const res=await fetch("/api/zhmykh",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        message:text,
+        history:state.history.slice(-8),
+        spotifyContext:state.context
+      })
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.error||("Ошибка "+res.status));
+    const reply=String(data.reply||"").trim();
+    if(!reply) throw new Error("Пустой ответ");
+    waiting.textContent=reply;
+    state.history.push({role:"user",text},{role:"model",text:reply});
+    if(state.history.length>16) state.history.splice(0,state.history.length-16);
+    $("chatStatus").textContent="На связи · "+(data.model||"Gemini");
+    $("modelHint").textContent=data.model||"Gemini";
+    if(/запомн/i.test(text)){
+      state.memory["note_"+Date.now()]=text.slice(0,300);
+      saveMem();
+    }
+    // result card in workspace without leaving playlist view structure too hard
+    appendResultCard(reply);
+  }catch(e){
+    waiting.textContent="Не удалось: "+e.message;
+    $("chatStatus").textContent="Ошибка";
+  }finally{
+    $("sendBtn").disabled=false;
+    $("input").focus();
+  }
+}
+
+function appendResultCard(reply){
+  // If user is on empty home, replace with card stack
+  const body=$("wsBody");
+  if(body.querySelector(".empty-state")) body.replaceChildren();
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<div class="card-head"><h3>Ответ Жмыха</h3><span>${new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}</span></div>
+    <div class="card-body"><p style="white-space:pre-wrap">${esc(reply)}</p></div>`;
+  body.prepend(card);
+}
+
+$("compose").addEventListener("submit",e=>{
+  e.preventDefault();
+  const text=$("input").value.trim();
+  if(!text||$("sendBtn").disabled) return;
+  $("input").value="";
+  addMsg("user",text);
+  sendToZhmykh(text);
+});
+$("input").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("compose").requestSubmit(); }
+});
+
+$("btnClearChat").onclick=()=>{
+  $("messages").replaceChildren();
+  state.history=[];
+  addMsg("system","Диалог очищен. Выбранный плейлист и Spotify-контекст на месте.");
+};
+$("btnSync").onclick=async()=>{
+  $("chatStatus").textContent="Синхронизация…";
+  try{
+    await buildContext();
+    addMsg("system","Контекст Spotify обновлён · плейлистов: "+state.playlists.length);
+    $("chatStatus").textContent="Контекст обновлён";
+    if(state.view==="playlists" && !state.selectedPlaylist) showPlaylistsView();
+    if(state.view==="context") renderContextView();
+  }catch(e){ addMsg("system","Синхронизация: "+e.message); }
+};
+$("btnLogout").onclick=()=>{
+  sessionStorage.removeItem("spotify_access_token");
+  sessionStorage.removeItem("spotify_refresh_token");
+  sessionStorage.removeItem("spotify_profile");
+  location.reload();
+};
+$("loginBtn").onclick=startLogin;
+
+document.querySelectorAll("[data-nav]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const nav=btn.dataset.nav;
+    if(nav==="playlists") showPlaylistsView();
+    else if(nav==="memory") renderMemoryView();
+    else if(nav==="context") renderContextView();
+    else if(nav==="workspace") showWorkspaceHome();
+    else if(nav==="chat"){ setNav("chat"); /* stay */ }
+    $("app").classList.remove("show-nav");
+    if(["playlists","workspace","memory","context"].includes(nav)) $("app").classList.add("show-work");
+  });
+});
+
+document.querySelectorAll("#mobileBar [data-mobile]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("#mobileBar [data-mobile]").forEach(b=>b.classList.remove("on"));
+    btn.classList.add("on");
+    const app=$("app");
+    app.classList.remove("show-nav","show-work");
+    if(btn.dataset.mobile==="nav") app.classList.add("show-nav");
+    if(btn.dataset.mobile==="work") app.classList.add("show-work");
+  });
+});
+
+(async function init(){
+  const ok=await handleCallback();
+  if(ok) return;
+  const token=sessionStorage.getItem("spotify_access_token");
+  const profile=JSON.parse(sessionStorage.getItem("spotify_profile")||"null");
+  if(token&&profile) enterApp(profile, token);
+  else $("login").classList.remove("hidden");
+})();
+
 })();
 </script>
 </body>

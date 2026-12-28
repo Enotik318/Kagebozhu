@@ -9,7 +9,7 @@ const PLAYLIST_TTL = 60 * 60 * 24 * 90;
 const MAX_OPERATOR_STEPS = 8;
 const MAX_SPOTIFY_PAGES = 220;
 
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const GEMINI_TIMEOUT_MS = 60000;
 

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kagebozhu Music Studio</title>
+<title>Kagebozhu — Music Studio</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -1582,7 +1582,7 @@ body.zhmykh-standalone .zhmykh-workspace{
   min-height:0;height:100%;padding:0 0 0 25px;display:flex;flex-direction:column;overflow:hidden;
 }
 body.zhmykh-standalone .zhmykh-workspace-mark{height:47px;flex:0 0 47px}
-body.zhmykh-standalone #spotifyHub{display:none!important}
+body.zhmykh-standalone #spotifyHub{display:block!important;width:100%;max-width:none;margin:0 0 18px}
 body.zhmykh-standalone .zhmykh-welcome{width:100%;max-width:none;margin:0;padding:23px 0 13px}
 body.zhmykh-standalone .zhmykh-welcome h1{font-size:clamp(34px,4vw,53px);line-height:1;margin-top:16px}
 body.zhmykh-standalone .zhmykh-welcome .welcome-kicker{margin-top:8px}
@@ -1636,6 +1636,174 @@ body.zhmykh-standalone .zhmykh-page.has-messages .zhmykh-welcome{display:none}
  body.zhmykh-standalone .zhmykh-prompt{font-size:8px}
  body.zhmykh-standalone .zhmykh-messages{max-height:none}
 }
+
+
+
+/* KAGEBOZHU / ART MUSEUM EDITORIAL — workspace skin */
+:root{--paper:#e9e5dc;--paper-2:#f1eee7;--ink:#171715;--ink-soft:#272723;--line:rgba(235,231,221,.16);--line-dark:rgba(24,24,21,.16);--muted-paper:#a7a398;--accent:#b8aa8b}
+body.zhmykh-standalone{background:#171715;color:var(--paper);font-family:Inter,Arial,sans-serif}
+body.zhmykh-standalone #universe{opacity:.12;filter:grayscale(1)}
+body.zhmykh-standalone .zhmykh-page{background:#1b1b18!important;color:var(--paper);font-family:Inter,Arial,sans-serif}
+body.zhmykh-standalone .zhmykh-topbar{height:58px;flex-basis:58px;padding:0 28px;border-bottom:1px solid rgba(235,231,221,.13);background:#171715}
+body.zhmykh-standalone .zhmykh-topbrand{font-family:Georgia,serif;font-size:12px;letter-spacing:.18em;color:#e8e2d6}
+body.zhmykh-standalone .zhmykh-live{color:#a9a498;letter-spacing:.13em}
+body.zhmykh-standalone .zhmykh-live i,body.zhmykh-standalone .zhmykh-online-dot{background:#b8aa8b;box-shadow:0 0 8px rgba(184,170,139,.5)}
+body.zhmykh-standalone .zhmykh-layout{width:100%;max-width:none;height:calc(100vh - 58px);min-height:0;padding:0;display:grid;grid-template-columns:238px minmax(420px,1fr) 354px;grid-template-rows:minmax(0,1fr);gap:0;overflow:hidden}
+body.zhmykh-standalone .zhmykh-sidebar{grid-column:1;grid-row:1;min-width:0;min-height:0;padding:30px 18px 20px 22px;border-right:1px solid rgba(235,231,221,.13);background:#1b1b18;overflow:auto}
+body.zhmykh-standalone .zhmykh-sidebar-title{margin-top:34px;font-family:Georgia,'Times New Roman',serif;font-size:49px;font-weight:400;letter-spacing:-.06em;color:#eee9df}
+body.zhmykh-standalone .zhmykh-sidebar-title span{color:var(--accent)}
+body.zhmykh-standalone .zhmykh-sidebar-subtitle{color:#8f8c82;font-size:7px;letter-spacing:.16em}
+body.zhmykh-standalone .zhmykh-module-code{color:#9e9a8f}
+body.zhmykh-standalone .zhmykh-module-code span{color:#68665f}
+body.zhmykh-standalone .zhmykh-sidebar-rule{margin:25px 0 20px;background:rgba(235,231,221,.15)}
+body.zhmykh-standalone .zhmykh-side-label{color:#858176}
+body.zhmykh-standalone .zhmykh-module-nav{gap:5px}
+body.zhmykh-standalone .zhmykh-module-choice{min-height:55px;padding:8px 9px;border:1px solid transparent;background:transparent;color:#c7c2b7;transition:background .2s,border-color .2s}
+body.zhmykh-standalone .zhmykh-module-choice:hover{transform:none;background:rgba(235,231,221,.055);border-color:rgba(235,231,221,.12)}
+body.zhmykh-standalone .zhmykh-module-choice.is-active{background:#292923;border-color:rgba(184,170,139,.38);color:#f1ede4}
+body.zhmykh-standalone .module-choice-icon{color:#b8aa8b}
+body.zhmykh-standalone .zhmykh-module-choice b{font-family:Georgia,serif;font-size:12px;font-weight:400;letter-spacing:0}
+body.zhmykh-standalone .zhmykh-module-choice small{color:#918d82;font-size:8px}
+body.zhmykh-standalone .zhmykh-module-choice>i{color:#b8aa8b}
+body.zhmykh-standalone .zhmykh-sidebar-tools{margin-top:auto;padding-top:15px}
+body.zhmykh-standalone .zhmykh-sidebar-tools button{border:1px solid rgba(235,231,221,.17);background:transparent;color:#d7d1c5;font-size:8px;letter-spacing:.1em;padding:11px 9px}
+body.zhmykh-standalone .zhmykh-sidebar-tools button:hover{background:#302f28;border-color:rgba(184,170,139,.45)}
+body.zhmykh-standalone .zhmykh-sidebar-tools small{color:#8f8a7d}
+body.zhmykh-standalone .zhmykh-sidebar-bottom{border-color:rgba(235,231,221,.13);color:#aaa598}
+body.zhmykh-standalone .zhmykh-workspace{grid-column:2;grid-row:1;min-width:0;min-height:0;height:100%;padding:0 30px 28px;overflow-y:auto;overflow-x:hidden;background:#e9e5dc;color:#1d1d19;scrollbar-color:#b4ad9e transparent}
+body.zhmykh-standalone #studioWorkspaceHeader{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 -30px 24px;padding:24px 30px 19px;background:rgba(233,229,220,.96);border-bottom:1px solid rgba(24,24,21,.14);backdrop-filter:blur(12px)}
+body.zhmykh-standalone .zhmykh-eyebrow,.workspace-section-kicker{color:#777366;font-size:8px;letter-spacing:.2em;text-transform:uppercase}
+body.zhmykh-standalone #studioViewTitle{margin-top:7px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,3vw,39px);font-weight:400;letter-spacing:-.045em;color:#20201c}
+body.zhmykh-standalone #studioViewDescription{margin-top:5px;color:#777469;font-size:10px;line-height:1.5}
+body.zhmykh-standalone #studioConnectionState{display:inline-block;color:#777366;font-size:7px;letter-spacing:.12em;margin-right:8px}
+body.zhmykh-standalone #studioManualSync{padding:10px 13px;border:1px solid rgba(24,24,21,.25);background:#24241f;color:#eee9df;font:9px Inter,sans-serif;cursor:pointer}
+body.zhmykh-standalone #studioManualSync:hover{background:#3a3931}
+body.zhmykh-standalone #studioNotice{position:sticky;top:100px;z-index:5;margin:0 0 15px;padding:11px 14px;border:1px solid rgba(24,24,21,.18);background:#f2efe8;color:#282821;font-size:10px}
+body.zhmykh-standalone [data-studio-view][hidden]{display:none!important}
+body.zhmykh-standalone [data-studio-view]{padding:0 0 26px;min-width:0;color:#24241f}
+body.zhmykh-standalone [data-studio-view]>h2{font-family:Georgia,serif;font-size:29px;font-weight:400;letter-spacing:-.04em;margin:4px 0 7px;color:#22221d}
+body.zhmykh-standalone [data-studio-view]>p{max-width:700px;margin:0 0 20px;color:#777367;font-size:11px;line-height:1.65}
+body.zhmykh-standalone [data-studio-view] h3{font-family:Georgia,serif;font-weight:400;font-size:21px;color:#25251f}
+body.zhmykh-standalone [data-studio-view] label{color:#777366;font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+body.zhmykh-standalone [data-studio-view] input:not([type=checkbox]),body.zhmykh-standalone [data-studio-view] select,body.zhmykh-standalone [data-studio-view] textarea{min-width:0;padding:11px 12px;border:1px solid rgba(24,24,21,.2);border-radius:0;background:#f2efe8;color:#24241f;font:10px Inter,sans-serif;outline:none}
+body.zhmykh-standalone [data-studio-view] input:focus,body.zhmykh-standalone [data-studio-view] select:focus,body.zhmykh-standalone [data-studio-view] textarea:focus{border-color:#81775f;box-shadow:0 0 0 2px rgba(129,119,95,.12)}
+body.zhmykh-standalone [data-studio-view] button{padding:9px 12px;border:1px solid rgba(24,24,21,.22);border-radius:0;background:transparent;color:#34342d;font:9px Inter,sans-serif;cursor:pointer;transition:.18s}
+body.zhmykh-standalone [data-studio-view] button:hover{background:#dcd6ca;border-color:#8d856f}
+body.zhmykh-standalone [data-studio-view] button:disabled{opacity:.4;cursor:not-allowed}
+body.zhmykh-standalone [data-studio-view] button.button-primary{background:#25251f;color:#f0ece3;border-color:#25251f}
+body.zhmykh-standalone [data-studio-view] button.button-primary:hover{background:#414035}
+body.zhmykh-standalone #studioView-overview>div{display:inline-flex;flex-direction:column;gap:7px;min-width:145px;margin:0 8px 8px 0;padding:16px;border:1px solid rgba(24,24,21,.15);background:#f0ede6;color:#767265;font-size:9px}
+body.zhmykh-standalone #studioView-overview>div span{font-family:Georgia,serif;font-size:23px;color:#24241f}
+body.zhmykh-standalone #studioView-overview>p{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 28px}
+body.zhmykh-standalone #studioView-overview h3{margin:18px 0 10px}
+body.zhmykh-standalone #overviewRecentTracks{padding-left:22px;color:#514f47;font-size:10px;line-height:2}
+.playlist-preview{margin:18px 0 22px;border:1px solid rgba(24,24,21,.18);background:#f0ede6}
+.playlist-preview-empty{min-height:205px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.playlist-preview-empty>span{font-size:8px;letter-spacing:.2em;color:#827b6b}
+.playlist-preview-empty strong{font:400 clamp(25px,3vw,36px)/1.05 Georgia,serif;color:#272720}
+.playlist-preview-empty small{max-width:390px;color:#817d72;font-size:10px;line-height:1.6}
+.playlist-preview-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;padding:22px;align-items:center}
+.playlist-preview-art{width:100%;aspect-ratio:1;background:#d4cec1;position:relative;overflow:hidden}
+.playlist-preview-art img{width:100%;height:100%;object-fit:cover;display:block}
+.playlist-preview-art.no-art:after{content:'K';position:absolute;inset:0;display:grid;place-items:center;font:italic 70px Georgia,serif;color:#8b826e}
+.playlist-preview-details{min-width:0}
+.playlist-preview-details h3{margin:9px 0 7px;font:400 clamp(24px,3vw,39px)/1.04 Georgia,serif!important;letter-spacing:-.04em}
+.playlist-preview-details p{max-width:580px;color:#777367;font-size:10px;line-height:1.65}
+.playlist-preview-owner{margin-top:12px;color:#817b6e;font-size:8px;letter-spacing:.08em}
+.playlist-preview-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:17px}
+.playlist-preview-actions a{color:#625d4e;font-size:9px;text-decoration:none;border-bottom:1px solid #aaa18d;padding:8px 2px}
+.playlist-preview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(24,24,21,.13);border-bottom:1px solid rgba(24,24,21,.13)}
+.playlist-preview-stats>div{min-width:0;padding:13px 18px;border-right:1px solid rgba(24,24,21,.13)}
+.playlist-preview-stats>div:last-child{border-right:0}
+.playlist-preview-stats strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 16px Georgia,serif;color:#2a2a24}
+.playlist-preview-stats span{display:block;margin-top:5px;color:#8a8476;font-size:7px;letter-spacing:.15em}
+.playlist-preview-sample{padding:15px 19px 17px}
+.playlist-preview-sample-head{margin-bottom:8px;color:#817b6e;font-size:7px;letter-spacing:.17em}
+.playlist-preview-sample ol{list-style:none;counter-reset:none}
+.playlist-preview-sample li{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid rgba(24,24,21,.09);align-items:center}
+.playlist-preview-sample li>span{color:#9a9384;font-size:8px}
+.playlist-preview-sample li strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#34332c;font-size:9px;font-weight:500}
+.playlist-preview-sample li small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#898476;font-size:8px}
+.workspace-library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 9px}
+.workspace-library-toolbar input{width:min(270px,55%)}
+#spotifyLibraryList{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:25px}
+.library-playlist-card{min-width:0!important;display:flex;align-items:center;gap:10px;text-align:left;padding:9px!important;background:#f0ede6!important;border-color:rgba(24,24,21,.13)!important}
+.library-playlist-card.selected{border-color:#8b8068!important;background:#e1dbcf!important}
+.library-playlist-card img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;background:#d6d0c4}
+.library-playlist-meta{min-width:0;flex:1}
+.library-playlist-meta strong,.library-playlist-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-playlist-meta strong{font:400 11px Georgia,serif;color:#282820}
+.library-playlist-meta small{margin-top:5px;color:#898374;font-size:8px}
+.library-playlist-card>i{font-style:normal;color:#8c826d}
+.tracklist-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:20px 0 10px}
+.tracklist-heading h3{margin-top:5px}
+.tracklist-heading>span{color:#817b6e;font-size:7px;letter-spacing:.13em}
+.tracklist-toolbar{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.tracklist-toolbar>input{width:100%}
+.bulk-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;background:#dfdacf;border:1px solid rgba(24,24,21,.12)}
+.bulk-actions label{margin-right:auto}
+.bulk-actions select{max-width:180px;padding:8px!important}
+.bulk-actions button{padding:8px 10px!important}
+#spotifyTrackTable{width:100%;overflow:auto;border:1px solid rgba(24,24,21,.15);background:#f0ede6}
+.studio-track-table{width:100%;border-collapse:collapse;min-width:640px}
+.studio-track-table th{padding:11px 9px;text-align:left;border-bottom:1px solid rgba(24,24,21,.18);color:#827b6e;font-size:7px;font-weight:500;letter-spacing:.1em;white-space:nowrap}
+.studio-track-table th button{padding:0!important;border:0!important;background:transparent!important;color:#827b6e!important;font-size:7px!important}
+.studio-track-table td{padding:10px 9px;border-bottom:1px solid rgba(24,24,21,.09);color:#555248;font-size:9px;vertical-align:middle}
+.studio-track-table td:nth-child(3){color:#25251f;font-weight:500}
+.studio-track-table tr:hover,.studio-track-table tr.is-selected{background:#e5dfd3}
+.studio-track-table td:last-child button{padding:6px 8px;font-size:8px}
+.studio-track-table input[type=checkbox],.bulk-actions input[type=checkbox]{accent-color:#625c4c}
+#spotifyQueueList,#libraryResults,#discoveryResults,#editorTrackList{color:#575449;font-size:10px;line-height:1.8}
+#spotifyQueueList li,#libraryResults li{padding:7px 0;border-bottom:1px solid rgba(24,24,21,.1)}
+body.zhmykh-standalone .zhmykh-matter-panel{grid-column:3;grid-row:1;min-width:0;min-height:0;padding:22px 18px 18px;border-right:0;border-left:1px solid rgba(235,231,221,.13);background:#20201c;overflow:hidden}
+body.zhmykh-standalone .matter-panel-head{color:#aaa598}
+body.zhmykh-standalone .matter-live{color:#c1b9a8}
+body.zhmykh-standalone .matter-live i{background:#b8aa8b;box-shadow:0 0 8px rgba(184,170,139,.5)}
+body.zhmykh-standalone .matter-scene{max-width:270px}
+body.zhmykh-standalone .matter-core{filter:grayscale(1) drop-shadow(0 0 20px rgba(184,170,139,.15))}
+body.zhmykh-standalone .matter-ring{border-color:rgba(184,170,139,.2)}
+body.zhmykh-standalone .matter-caption{border-color:rgba(235,231,221,.13);color:#8f897d}
+body.zhmykh-standalone .matter-spectrum i{background:linear-gradient(to top,rgba(184,170,139,.15),rgba(226,216,191,.8))}
+body.zhmykh-standalone .matter-note{color:#9b9588}
+body.zhmykh-standalone #assistantMount{display:flex;flex:1;min-height:0;flex-direction:column}
+body.zhmykh-standalone .zhmykh-welcome{width:100%;max-width:none;margin:auto auto 14px;padding-top:18px}
+body.zhmykh-standalone .zhmykh-welcome h1{font:400 clamp(30px,3vw,42px)/1 Georgia,serif;letter-spacing:-.05em;color:#eee9df}
+body.zhmykh-standalone .zhmykh-welcome h1 em{color:#b8aa8b}
+body.zhmykh-standalone .zhmykh-welcome>p{color:#aaa598;font-size:10px;line-height:1.7}
+body.zhmykh-standalone .zhmykh-prompts{grid-template-columns:1fr;gap:5px;margin-top:13px}
+body.zhmykh-standalone .zhmykh-prompt{min-height:36px;padding:8px 10px;border-color:rgba(235,231,221,.12);background:rgba(235,231,221,.025);color:#c9c2b5;font-size:8px}
+body.zhmykh-standalone .zhmykh-prompt:hover{background:rgba(235,231,221,.08);border-color:rgba(184,170,139,.4)}
+body.zhmykh-standalone .zhmykh-conversation{width:100%;max-width:none;flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+body.zhmykh-standalone .zhmykh-messages{flex:1;min-height:100px;max-height:none;gap:9px;overflow:auto;padding:10px 2px}
+body.zhmykh-standalone .zhmykh-message{max-width:96%;padding:11px 12px;border:1px solid rgba(235,231,221,.1);border-radius:2px;background:#292923;color:#e5dfd3;font-size:10px;line-height:1.65}
+body.zhmykh-standalone .zhmykh-message.user{align-self:flex-end;background:#353329;border-color:rgba(184,170,139,.22)}
+body.zhmykh-standalone .zhmykh-compose{border:1px solid rgba(235,231,221,.2);border-radius:2px;background:#292923;padding:8px}
+body.zhmykh-standalone .zhmykh-input{min-height:60px;color:#f0ece3;font-size:11px}
+body.zhmykh-standalone .zhmykh-input::placeholder{color:#8f897d}
+body.zhmykh-standalone .zhmykh-send{border-radius:2px;background:#b8aa8b;color:#1d1d19}
+body.zhmykh-standalone .zhmykh-compose-foot{color:#8e887c;font-size:7px}
+body.zhmykh-standalone .zhmykh-page.has-messages .zhmykh-welcome{display:none}
+body.zhmykh-standalone .spotify-hub{margin-top:20px;border-color:rgba(24,24,21,.17);background:#f0ede6;color:#25251f}
+body.zhmykh-standalone .spotify-hub-head{border-color:rgba(24,24,21,.13);color:#817b6e}
+body.zhmykh-standalone .spotify-hub-state{color:#6f6a5e}
+body.zhmykh-standalone .spotify-now{border-color:rgba(24,24,21,.12)}
+body.zhmykh-standalone .spotify-track-title{color:#24241f}
+body.zhmykh-standalone .spotify-track-artist{color:#777265}
+body.zhmykh-standalone .spotify-player-actions button,body.zhmykh-standalone .spotify-sync,body.zhmykh-standalone .spotify-analyze{border-color:rgba(24,24,21,.2);background:transparent;color:#333229}
+body.zhmykh-standalone .spotify-player-actions button:hover,body.zhmykh-standalone .spotify-sync:hover,body.zhmykh-standalone .spotify-analyze:hover{background:#ded8cc}
+body.zhmykh-standalone .spotify-hub select,body.zhmykh-standalone .spotify-hub input{background:#f8f5ee;color:#24241f;border-color:rgba(24,24,21,.2)}
+body.zhmykh-standalone .spotify-library-stats{color:#817b6e}
+body.zhmykh-standalone .login-screen{background:rgba(22,22,19,.96)}
+body.zhmykh-standalone .login-card{border-radius:0;border-color:rgba(235,231,221,.22);background:#24241f;box-shadow:none}
+body.zhmykh-standalone .login-card::before{display:none}
+body.zhmykh-standalone .brand h1{font-family:Georgia,serif;letter-spacing:.2em;color:#eee9df}
+body.zhmykh-standalone .brand p,body.zhmykh-standalone .login-description{color:#aaa598}
+body.zhmykh-standalone .login-title{font-family:Georgia,serif;font-size:25px;color:#eee9df}
+body.zhmykh-standalone .spotify-button{border-radius:0;background:#c4b99f;color:#20201b}
+body.zhmykh-standalone .login-footer{border-color:rgba(235,231,221,.13);color:#8f897d}
+@media(max-width:1180px){body.zhmykh-standalone .zhmykh-layout{grid-template-columns:205px minmax(360px,1fr) 310px}body.zhmykh-standalone .zhmykh-sidebar{padding-left:15px;padding-right:12px}body.zhmykh-standalone .zhmykh-workspace{padding-left:20px;padding-right:20px}body.zhmykh-standalone #studioWorkspaceHeader{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}body.zhmykh-standalone .zhmykh-matter-panel{padding-left:13px;padding-right:13px}}
+@media(max-width:900px){body.zhmykh-standalone .zhmykh-layout{height:auto;min-height:calc(100vh - 58px);grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(600px,auto) minmax(560px,auto);overflow:visible}body.zhmykh-standalone .zhmykh-sidebar{grid-column:1;grid-row:1 / span 2}body.zhmykh-standalone .zhmykh-workspace{grid-column:2;grid-row:1;min-height:600px;height:auto;overflow:visible;padding:0 18px 24px}body.zhmykh-standalone #studioWorkspaceHeader{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}body.zhmykh-standalone .zhmykh-matter-panel{grid-column:2;grid-row:2;min-height:560px;border-left:0;border-top:1px solid rgba(235,231,221,.13)}body.zhmykh-standalone .matter-scene{max-width:210px}}
+@media(max-width:620px){body.zhmykh-standalone .zhmykh-topbar{padding:0 14px}body.zhmykh-standalone .zhmykh-layout{display:flex;flex-direction:column;min-height:0;padding:0}body.zhmykh-standalone .zhmykh-sidebar{padding:14px 13px;border-right:0;border-bottom:1px solid rgba(235,231,221,.13)}body.zhmykh-standalone .zhmykh-sidebar-title{margin-top:8px;font-size:34px}body.zhmykh-standalone .zhmykh-sidebar-rule{margin:12px 0}body.zhmykh-standalone .zhmykh-module-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}body.zhmykh-standalone .zhmykh-module-choice{min-height:47px;grid-template-columns:19px minmax(0,1fr);padding:6px}body.zhmykh-standalone .zhmykh-module-choice>i{display:none}body.zhmykh-standalone .zhmykh-module-choice b{font-size:9px}body.zhmykh-standalone .zhmykh-module-choice small{font-size:7px}body.zhmykh-standalone .zhmykh-sidebar-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px}body.zhmykh-standalone .zhmykh-sidebar-tools button{flex:1;min-width:130px}body.zhmykh-standalone .zhmykh-sidebar-bottom{display:none}body.zhmykh-standalone .zhmykh-workspace{height:auto;min-height:0;padding:0 13px 24px;overflow:visible}body.zhmykh-standalone #studioWorkspaceHeader{position:relative;margin:0 -13px 18px;padding:18px 13px;align-items:flex-start;flex-direction:column}body.zhmykh-standalone #studioViewTitle{font-size:30px}body.zhmykh-standalone .zhmykh-matter-panel{min-height:560px;padding:16px 13px;border-top:1px solid rgba(235,231,221,.13)}.playlist-preview-hero{grid-template-columns:110px minmax(0,1fr);gap:13px;padding:13px}.playlist-preview-details h3{font-size:22px!important}.playlist-preview-actions{gap:5px}.playlist-preview-actions button{font-size:8px!important;padding:7px!important}.playlist-preview-stats>div{padding:10px 8px}.playlist-preview-stats strong{font-size:13px}.playlist-preview-sample{padding:12px}.playlist-preview-sample li{grid-template-columns:20px minmax(0,1fr)}.playlist-preview-sample li small{grid-column:2}.workspace-library-toolbar{align-items:flex-start;flex-direction:column}.workspace-library-toolbar input{width:100%}.bulk-actions{align-items:stretch}.bulk-actions label{width:100%}.bulk-actions select{max-width:none;flex:1}.tracklist-heading h3{font-size:19px!important}}
 
 </style>
 
@@ -1745,32 +1913,25 @@ body.zhmykh-standalone .zhmykh-page.has-messages .zhmykh-welcome{display:none}
 
 
 <!-- ZHMYKH MODULE PAGE -->
-<section class="zhmykh-page" id="zhmykhPage" aria-label="Модуль Жмых AI">
+<section class="zhmykh-page" id="zhmykhPage" aria-label="Kagebozhu Music Studio">
     <header class="zhmykh-topbar">
-        <button class="zhmykh-back" id="zhmykhBack" type="button"><span>←</span> ВЫЙТИ ИЗ ЖМЫХА</button>
+        <button class="zhmykh-back" id="zhmykhBack" type="button"><span>⌂</span> ОБЗОР СТУДИИ</button>
         <div class="zhmykh-topbrand">KAGEBOZHU <span>/</span> MODULE 01</div>
-        <div class="zhmykh-live"><i></i> <span id="zhmykhStatus">SYSTEM ONLINE</span></div>
+        <div class="zhmykh-live"><i></i> <span id="zhmykhTopStatus">SYSTEM ONLINE</span></div>
     </header>
     <div class="zhmykh-layout">
         <aside class="zhmykh-sidebar">
-            <div class="zhmykh-module-code">AI MODULE <span>01—03</span></div>
-            <div class="zhmykh-sidebar-title">Жмых<span>.</span></div>
-            <p class="zhmykh-sidebar-subtitle">ТВОЙ МУЗЫКАЛЬНЫЙ ИНТЕЛЛЕКТ</p>
+            <div class="zhmykh-module-code">KAGEBOZHU <span>MUSIC STUDIO</span></div>
+            <div class="zhmykh-sidebar-title">Music<span>.</span></div>
+            <p class="zhmykh-sidebar-subtitle">ЕДИНОЕ МУЗЫКАЛЬНОЕ ПРОСТРАНСТВО</p>
             <div class="zhmykh-sidebar-rule"></div>
-            <div class="zhmykh-side-label">МОДУЛИ АНАЛИЗА</div>
-            <nav class="zhmykh-module-nav" aria-label="Модули Жмыха">
-                <button class="zhmykh-module-choice is-active" type="button" data-module="chat">
-                    <span class="module-choice-icon">✳</span><span><b>Свободный чат</b><small>Обсуждай музыку и идеи</small></span><i>↗</i>
-                </button>
-                <button class="zhmykh-module-choice" type="button" data-module="playlist">
-                    <span class="module-choice-icon">▤</span><span><b>Анализ плейлиста</b><small>Структура, стиль, энергия</small></span><i>↗</i>
-                </button>
-                <button class="zhmykh-module-choice" type="button" data-module="track">
-                    <span class="module-choice-icon">♫</span><span><b>Текущий трек</b><small>Звучание и похожая музыка</small></span><i>↗</i>
-                </button>
-                <button class="zhmykh-module-choice" type="button" data-module="week">
-                    <span class="module-choice-icon">◷</span><span><b>Последняя неделя</b><small>Привычки и музыкальные итоги</small></span><i>↗</i>
-                </button>
+            <div class="zhmykh-side-label">РАБОЧИЕ РЕЖИМЫ</div>
+            <nav class="zhmykh-module-nav" id="studioNavigation" aria-label="Навигация Music Studio">
+                <button class="zhmykh-module-choice is-active" type="button" data-view="overview"><span class="module-choice-icon">⌂</span><span><b>Обзор</b><small>Состояние студии</small></span><i>↗</i></button>
+                <button class="zhmykh-module-choice" type="button" data-view="spotify"><span class="module-choice-icon">♫</span><span><b>Spotify Workspace</b><small>Библиотека и плеер</small></span><i>↗</i></button>
+                <button class="zhmykh-module-choice" type="button" data-view="discovery"><span class="module-choice-icon">⌕</span><span><b>Discovery</b><small>Музыкальные открытия</small></span><i>↗</i></button>
+                <button class="zhmykh-module-choice" type="button" data-view="editor"><span class="module-choice-icon">▤</span><span><b>Playlist Editor</b><small>Редактирование коллекций</small></span><i>↗</i></button>
+                <button class="zhmykh-module-choice" type="button" data-view="library"><span class="module-choice-icon">▦</span><span><b>Моя библиотека</b><small>Сохранённое и история</small></span><i>↗</i></button>
             </nav>
             <div class="zhmykh-sidebar-tools">
                 <button type="button" id="zhmykhSidebarSync"><span>↻</span> СИНХРОНИЗАЦИЯ SPOTIFY</button>
@@ -1783,27 +1944,69 @@ body.zhmykh-standalone .zhmykh-page.has-messages .zhmykh-welcome{display:none}
                 <span class="zhmykh-version">V 1.0</span>
             </div>
         </aside>
-        <section class="zhmykh-matter-panel" aria-label="Визуализация Жмыха">
-            <div class="matter-panel-head"><span>ЖМЫХ / CORE</span><span class="matter-live"><i></i> ACTIVE</span></div>
-            <div class="matter-scene">
-                <div class="matter-orbit orbit-one"></div>
-                <div class="matter-orbit orbit-two"></div>
-                <div class="matter-orbit orbit-three"></div>
-                <div class="matter-ring ring-one"></div>
-                <div class="matter-ring ring-two"></div>
-                <div class="matter-ring ring-three"></div>
-                <div class="matter-core"><div class="matter-core-inner"></div><div class="matter-core-glint"></div></div>
-                <div class="matter-particle particle-one"></div>
-                <div class="matter-particle particle-two"></div>
-                <div class="matter-particle particle-three"></div>
-                <div class="matter-particle particle-four"></div>
-            </div>
-            <div class="matter-caption"><span>МУЗЫКАЛЬНАЯ МАТЕРИЯ</span><b>01 / 03</b></div>
-            <div class="matter-spectrum"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="matter-note" id="matterNote">ОЖИДАЮ МУЗЫКАЛЬНЫЙ КОНТЕКСТ</div>
-        </section>
-        <main class="zhmykh-workspace">
-<section class="spotify-hub" id="spotifyHub">
+        <aside class="zhmykh-matter-panel" id="studioAssistant" aria-label="Жмых — музыкальный помощник">
+            <div class="matter-panel-head"><span>ЖМЫХ / AI ASSISTANT</span><span class="matter-live"><i></i> <span id="zhmykhStatus">SYSTEM ONLINE</span></span></div>
+            <div id="assistantMount"></div>
+        </aside>
+        <main class="zhmykh-workspace" id="studioWorkspace">
+            <header id="studioWorkspaceHeader">
+                <div><div class="zhmykh-eyebrow">KAGEBOZHU / MUSIC STUDIO</div><h1 id="studioViewTitle">Обзор студии</h1><p id="studioViewDescription">Твоя музыкальная библиотека и инструменты в одном пространстве.</p></div>
+                <div><span id="studioConnectionState">ПРОВЕРКА ПОДКЛЮЧЕНИЯ…</span> <button type="button" id="studioManualSync">↻ Синхронизировать</button></div>
+            </header>
+            <div id="studioNotice" role="status" aria-live="polite"></div>
+            <section id="studioView-overview" data-studio-view="overview">
+                <h2>Твоя студия</h2>
+                <p id="studioWelcome">Подключи Spotify, чтобы загрузить музыкальную библиотеку.</p>
+                <div><strong>Плейлисты:</strong> <span id="overviewPlaylistCount">—</span></div>
+                <div><strong>Треков в выбранном плейлисте:</strong> <span id="overviewTrackCount">—</span></div>
+                <div><strong>Последняя синхронизация:</strong> <span id="overviewSyncTime">—</span></div>
+                <div><strong>Сейчас играет:</strong> <span id="overviewCurrentTrack">—</span></div>
+                <p><button type="button" data-open-view="spotify">Открыть Spotify Workspace</button> <button type="button" data-open-view="discovery">Найти музыку</button> <button type="button" data-open-view="editor">Редактировать плейлист</button></p>
+                <h3>Недавно прослушанное</h3><ol id="overviewRecentTracks"><li>Данные появятся после синхронизации.</li></ol>
+            </section>
+            <section id="studioView-spotify" data-studio-view="spotify" hidden>
+                <div class="workspace-section-kicker">01 / YOUR COLLECTION</div>
+                <h2>Spotify Workspace</h2>
+                <p>Твоя музыкальная библиотека — с живым предпросмотром, управлением и быстрыми действиями.</p>
+                <section class="playlist-preview" id="playlistPreview" aria-live="polite">
+                    <div class="playlist-preview-empty"><span>SPOTIFY LIBRARY</span><strong>Выбери плейлист,<br>чтобы открыть его.</strong><small>Обложка, описание, состав, последовательность и быстрые действия появятся здесь.</small></div>
+                </section>
+                <div class="workspace-library-toolbar"><label for="spotifyLibraryFilter">ТВОИ ПЛЕЙЛИСТЫ</label><input id="spotifyLibraryFilter" type="search" placeholder="Найти плейлист…"></div>
+                <div><button type="button" id="spotifyQueueRefresh">Показать очередь</button> <button type="button" id="spotifyLibraryRefresh">Обновить библиотеку</button></div>
+                <div id="spotifyLibraryList"></div>
+                <div class="tracklist-heading"><div><div class="workspace-section-kicker">02 / TRACKLIST</div><h3>Композиции плейлиста</h3></div><span id="tracklistCount">0 TRACKS</span></div>
+                <div class="tracklist-toolbar"><input id="spotifyTrackFilter" type="search" placeholder="Поиск по названию, артисту или альбому…"><div class="bulk-actions"><label for="bulkTargetPlaylist">Добавить выбранное в</label><select id="bulkTargetPlaylist"><option value="">Выбери плейлист</option></select><button type="button" id="bulkAddTracks" disabled>Добавить</button><button type="button" id="bulkClearSelection" disabled>Сбросить</button></div></div>
+                <div id="spotifyTrackTable"></div>
+                <h3>Очередь воспроизведения</h3><ol id="spotifyQueueList"><li>Нажми «Показать очередь».</li></ol>
+            </section>
+            <section id="studioView-discovery" data-studio-view="discovery" hidden>
+                <h2>Discovery — музыкальное открытие</h2>
+                <p>Ищи треки и артистов, находи похожие направления и добавляй находки в свою коллекцию.</p>
+                <form id="discoverySearchForm"><input id="discoverySearchInput" type="search" placeholder="Трек, артист, жанр или настроение…" required><button type="submit" id="discoverySearchButton">Найти музыку</button></form>
+                <div><label><input type="checkbox" id="discoveryHideKnown" checked> Исключать уже сохранённые треки и треки выбранного плейлиста</label></div>
+                <div><button type="button" id="discoverySimilarButton">Найти похожее на мой топ</button> <button type="button" id="discoveryTopButton">Показать мой музыкальный топ</button></div>
+                <div id="discoveryResults" aria-live="polite"><p>Введи запрос, чтобы начать поиск.</p></div>
+            </section>
+            <section id="studioView-editor" data-studio-view="editor" hidden>
+                <h2>Playlist Editor</h2>
+                <p>Изменения сначала подготавливаются в локальном черновике. Отправка в Spotify — только после подтверждения; плейлисты длиннее 100 треков отправляются частями.</p>
+                <div><label for="editorPlaylistSelect">Плейлист</label> <select id="editorPlaylistSelect"><option value="">Выбери плейлист</option></select> <button type="button" id="editorReload">Загрузить</button></div>
+                <div><label for="editorPlaylistName">Название</label> <input id="editorPlaylistName" maxlength="100" placeholder="Название плейлиста"></div>
+                <div><label for="editorPlaylistDescription">Описание</label> <input id="editorPlaylistDescription" maxlength="300" placeholder="Описание плейлиста"></div>
+                <div><label><input type="checkbox" id="editorPlaylistPublic"> Публичный плейлист</label> <button type="button" id="editorSaveMetadata">Сохранить сведения</button></div>
+                <div><label for="editorCreateName">Создать новый плейлист</label> <input id="editorCreateName" maxlength="100" placeholder="Название нового плейлиста"> <button type="button" id="editorCreatePlaylist">Создать</button></div>
+                <div><label for="editorTrackFilter">Фильтр треков</label> <input id="editorTrackFilter" type="search" placeholder="Найти композицию…"></div>
+                <div id="editorTrackList"></div>
+                <div><button type="button" id="editorDiscardChanges">Отменить локальные изменения</button> <button type="button" id="editorApplyChanges">Подтвердить и применить изменения в Spotify</button></div>
+                <p id="editorChangeSummary">Нет неподтверждённых изменений.</p>
+            </section>
+            <section id="studioView-library" data-studio-view="library" hidden>
+                <h2>Моя библиотека</h2>
+                <p>Сохранённые композиции, любимые исполнители и история прослушивания.</p>
+                <div><button type="button" id="libraryLoadSaved">Сохранённые треки</button> <button type="button" id="libraryLoadRecent">Недавно прослушанное</button> <button type="button" id="libraryLoadTop">Мой топ</button> <button type="button" id="libraryLoadArtists">Любимые артисты</button></div>
+                <div id="libraryResults"></div>
+            </section>
+            <section class="spotify-hub" id="spotifyHub">
                 <div class="spotify-hub-head">
                     <span>SPOTIFY / ЛИЧНЫЕ ДАННЫЕ</span>
                     <span class="spotify-hub-state"><i></i><span id="spotifyHubState">ПОДКЛЮЧЕНО</span></span>
@@ -2124,6 +2327,8 @@ async function loadSpotifyProfile(token) {
     openZhmykhPage();
     document.getElementById('zhmykhSidebarSyncState').textContent='SPOTIFY · '+(user.display_name||user.id||'ПОДКЛЮЧЁН').toUpperCase();
     setSpotifyHubStatus('АККАУНТ ПОДКЛЮЧЁН · ГОТОВ К СИНХРОНИЗАЦИИ');
+    document.getElementById('studioConnectionState').textContent='SPOTIFY ПОДКЛЮЧЁН';
+    syncSpotifyProfile().then(()=>{updateStudioOverview();renderStudioLibrary();syncEditorPlaylistOptions();if(spotifySnapshot.selectedTracks.length)loadEditorFromSelected();}).catch(error=>studioNotice('Ошибка синхронизации: '+error.message,'error'));
 }
 
 function escapeHTML(value) {
@@ -2209,7 +2414,7 @@ function openZhmykhPage(){
     setTimeout(()=>zhmykhInput.focus(),500);
 }
 function closeZhmykhPage(){
-    window.location.href = new URL('./', window.location.href).href;
+    studioSetView('overview');
 }
 
 projectFolders.forEach((folder,index)=>{
@@ -2290,6 +2495,7 @@ async function spotifyApi(path, options={}, retry=true){
     if(!response.ok){
         const error=new Error(data.error?.message||`Spotify API: ${response.status}`);
         error.status=response.status;
+        error.retryAfter=Number(response.headers.get('Retry-After')||0);
         throw error;
     }
     return data;
@@ -2326,6 +2532,7 @@ async function refreshSpotifyNowPlaying(){
     try{
         const state=await spotifyApi('/me/player');
         renderSpotifyCurrent(state);
+        if(typeof updateStudioOverview==='function')updateStudioOverview();
     }catch(error){
         document.getElementById('spotifyNowTitle').textContent=error.status===403?'Нет доступа к Spotify Connect':'Не удалось получить текущий трек';
         document.getElementById('spotifyNowArtist').textContent=error.message;
@@ -2333,7 +2540,7 @@ async function refreshSpotifyNowPlaying(){
 }
 async function loadSpotifyPlaylistItems(playlistId){
     const items=await spotifyAllPages(`/playlists/${encodeURIComponent(playlistId)}/items?limit=50`,10000);
-    return items.map(x=>x.item||x.track).filter(t=>t&&t.type==='track').map(compactTrack);
+    return items.map(x=>x.item||x.track).filter(t=>t&&t.type==='track').map(t=>({...compactTrack(t),id:t.id||'',uri:t.uri||'',album:t.album?.name||'',duration_ms:t.duration_ms||0}));
 }
 
 function getPlaylistWorkspaceId(){
@@ -2387,19 +2594,25 @@ async function loadSpotifyPlaylists(){
     if(!playlists.length){
         const opt=document.createElement('option');opt.value='';opt.textContent='Плейлисты не найдены';select.appendChild(opt);
     }
-    const preferred=playlists.find(pl=>pl.owner?.id===JSON.parse(sessionStorage.getItem('spotify_profile')||'{}').id)||playlists[0];
+    const currentId=spotifySnapshot.selectedPlaylist?.id||select.value;
+    const preferred=playlists.find(pl=>pl.id===currentId)||playlists.find(pl=>pl.owner?.id===JSON.parse(sessionStorage.getItem('spotify_profile')||'{}').id)||playlists[0];
     if(preferred){select.value=preferred.id;await selectSpotifyPlaylist(preferred.id);}
 }
 async function selectSpotifyPlaylist(id){
-    if(!id){spotifySnapshot.selectedPlaylist=null;spotifySnapshot.selectedTracks=[];spotifySnapshot.storedPlaylistRef=null;renderSpotifyPlaylistDetails();return;}
+    if(!id){spotifySnapshot.selectedPlaylist=null;spotifySnapshot.selectedTracks=[];spotifySnapshot.storedPlaylistRef=null;studioState.selectedTrackUris.clear();renderSpotifyPlaylistDetails();renderSelectedPlaylistPreview();renderStudioTrackTable();return;}
     const playlist=spotifySnapshot.playlists.find(p=>p.id===id);
     spotifySnapshot.selectedPlaylist=playlist||null;
+    studioState.lastPlaylistSnapshot=playlist?.snapshot_id||'';
+    studioState.selectedTrackUris.clear();
     spotifySnapshot.storedPlaylistRef=null;
     document.getElementById('spotifyAnalyze').disabled=true;
     setSpotifyHubStatus('ЗАГРУЗКА ПЛЕЙЛИСТА…');
     try{
         spotifySnapshot.selectedTracks=await loadSpotifyPlaylistItems(id);
         renderSpotifyPlaylistDetails();
+        if(typeof renderSelectedPlaylistPreview==='function')renderSelectedPlaylistPreview();
+        if(typeof renderStudioTrackTable==='function')renderStudioTrackTable();
+        if(typeof updateStudioOverview==='function')updateStudioOverview();
         document.getElementById('spotifyAnalyze').disabled=!spotifySnapshot.selectedTracks.length;
         const total=playlist?.tracks?.total??spotifySnapshot.selectedTracks.length;
         document.getElementById('spotifyLibraryStats').textContent=`${spotifySnapshot.playlists.length} ПЛЕЙЛИСТОВ · ${spotifySnapshot.selectedTracks.length}/${total} ТРЕКОВ ЗАГРУЖЕНО`;
@@ -2440,6 +2653,9 @@ async function syncSpotifyProfile(){
         document.getElementById('spotifySyncTime').textContent='СИНХРОНИЗАЦИЯ · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
         document.getElementById('spotifyLibraryStats').textContent=`${spotifySnapshot.playlists.length} ПЛЕЙЛИСТОВ · ${topTracks.length} ТОП-ТРЕКОВ · ${topArtists.length} ТОП-АРТИСТОВ · ${saved.length} СОХРАНЕНО · ${recent.length} НЕДАВНИХ`;
         spotifySnapshot.syncErrors=results.filter(r=>r.status==='rejected').map(r=>r.reason?.message||'Ошибка');
+        if(typeof renderStudioLibrary==='function')renderStudioLibrary();
+        if(typeof syncEditorPlaylistOptions==='function')syncEditorPlaylistOptions();
+        if(typeof renderSelectedPlaylistPreview==='function')renderSelectedPlaylistPreview();
     }catch(error){
         setSpotifyHubStatus('НЕТ СВЯЗИ');
         document.getElementById('spotifyLibraryStats').textContent=error.message;
@@ -2528,7 +2744,7 @@ document.getElementById('spotifySearchForm').addEventListener('submit',async eve
     finally{button.disabled=false;button.textContent='НАЙТИ';}
 });
 
-document.getElementById('spotifyPlaylistSelect').addEventListener('change',e=>selectSpotifyPlaylist(e.target.value));
+document.getElementById('spotifyPlaylistSelect').addEventListener('change',async e=>{await selectSpotifyPlaylist(e.target.value);if(typeof loadEditorFromSelected==='function')loadEditorFromSelected();if(typeof updateStudioOverview==='function')updateStudioOverview();if(typeof renderStudioTrackTable==='function')renderStudioTrackTable();});
 document.getElementById('spotifySync').addEventListener('click',syncSpotifyProfile);
 const playlistChooser=document.getElementById('playlistChooser');
 const playlistChooserGrid=document.getElementById('playlistChooserGrid');
@@ -2577,7 +2793,7 @@ document.getElementById('zhmykhSidebarSync').addEventListener('click',async()=>{
 });
 
 // Left-side analysis module selector.
-document.querySelectorAll('.zhmykh-module-choice').forEach(button=>{
+document.querySelectorAll('.zhmykh-module-choice[data-module]').forEach(button=>{
   button.addEventListener('click',()=>{
     document.querySelectorAll('.zhmykh-module-choice').forEach(item=>item.classList.toggle('is-active',item===button));
     const module=button.dataset.module;
@@ -2679,6 +2895,327 @@ function cleanUrl() {
 
 
 
+/* MUSIC STUDIO WORKSPACE — functional layer; Zhmykh engine below remains untouched. */
+const studioState = {
+  trackSortKey: 'position',
+  trackSortDirection: 1,
+  view: localStorage.getItem('kagebozhu_studio_view') || 'overview',
+  busy: false,
+  playerPollTimer: null,
+  localSaveTimer: null,
+  lastPlayerPoll: 0,
+  playerBackoff: 3000,
+  editorOriginal: [],
+  editorDraft: [],
+  editorDirty: false,
+  discoveryLastResults: [],
+  discoveryReason: 'Результаты поиска Spotify',
+  playlistSyncTimer: null,
+  lastPlaylistSnapshot: '',
+  selectedTrackUris: new Set()
+};
+
+function studioNotice(message, kind='info') {
+  const node=document.getElementById('studioNotice');
+  if(!node)return;
+  node.textContent=message;
+  node.dataset.kind=kind;
+  node.hidden=false;
+  clearTimeout(studioNotice._timer);
+  studioNotice._timer=setTimeout(()=>{node.hidden=true;},6500);
+}
+function studioSetView(view) {
+  const allowed=['overview','spotify','discovery','editor','library'];
+  if(!allowed.includes(view)) view='overview';
+  studioState.view=view;
+  localStorage.setItem('kagebozhu_studio_view',view);
+  document.querySelectorAll('[data-studio-view]').forEach(el=>el.hidden=el.dataset.studioView!==view);
+  document.querySelectorAll('#studioNavigation [data-view]').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.view===view));
+  const meta={
+    overview:['Обзор студии','Состояние музыкального пространства и быстрый доступ к инструментам.'],
+    spotify:['Spotify Workspace','Твоя библиотека, плейлисты, композиции, очередь и управление воспроизведением.'],
+    discovery:['Discovery','Поиск новой музыки и исследование похожих исполнителей и композиций.'],
+    editor:['Playlist Editor','Создание плейлистов, редактирование метаданных и подготовка изменений порядка треков.'],
+    library:['Моя библиотека','Сохранённые треки, история прослушивания и музыкальные предпочтения.']
+  }[view];
+  document.getElementById('studioViewTitle').textContent=meta[0];
+  document.getElementById('studioViewDescription').textContent=meta[1];
+  if(view==='spotify') { renderStudioLibrary(); renderSelectedPlaylistPreview(); renderStudioTrackTable(); }
+  if(view==='editor') { syncEditorPlaylistOptions(); if(!studioState.editorOriginal.length && spotifySnapshot.selectedTracks.length) loadEditorFromSelected(); }
+}
+function studioConnected(){return Boolean(spotifyToken());}
+function studioSaveLocalState(){
+  try{
+    localStorage.setItem('kagebozhu_music_state',JSON.stringify({view:studioState.view,selectedPlaylistId:spotifySnapshot.selectedPlaylist?.id||'',savedAt:Date.now()}));
+  }catch(e){}
+}
+function studioRestoreLocalState(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('kagebozhu_music_state')||'{}');
+    if(saved.view && ['overview','spotify','discovery','editor','library'].includes(saved.view)) studioState.view=saved.view;
+  }catch(e){}
+}
+function updateStudioOverview(){
+  const profile=JSON.parse(sessionStorage.getItem('spotify_profile')||'{}');
+  document.getElementById('studioWelcome').textContent=profile.display_name?`Привет, ${profile.display_name}. Музыкальная студия подключена к Spotify.`:'Подключи Spotify, чтобы загрузить музыкальную библиотеку.';
+  document.getElementById('overviewPlaylistCount').textContent=spotifySnapshot.playlists.length||'0';
+  document.getElementById('overviewTrackCount').textContent=spotifySnapshot.selectedTracks.length||'0';
+  document.getElementById('overviewSyncTime').textContent=document.getElementById('spotifySyncTime')?.textContent||'—';
+  const current=spotifySnapshot.currentTrack;
+  document.getElementById('overviewCurrentTrack').textContent=current?`${current.name} — ${current.artists}`:'Ничего не воспроизводится';
+  const recent=document.getElementById('overviewRecentTracks');
+  recent.replaceChildren();
+  (spotifySnapshot.recentTracks||[]).slice(0,8).forEach(track=>{const li=document.createElement('li');li.textContent=`${track.name} — ${track.artists}`;recent.appendChild(li);});
+  if(!recent.children.length){const li=document.createElement('li');li.textContent='История появится после синхронизации.';recent.appendChild(li);}
+}
+function syncEditorPlaylistOptions(){
+  const ids=['editorPlaylistSelect'];
+  ids.forEach(id=>{const select=document.getElementById(id);if(!select)return;const selected=select.value||spotifySnapshot.selectedPlaylist?.id||'';select.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выбери плейлист';select.appendChild(placeholder);(spotifySnapshot.playlists||[]).forEach(pl=>{const o=document.createElement('option');o.value=pl.id;o.textContent=pl.name;select.appendChild(o);});if([...select.options].some(o=>o.value===selected))select.value=selected;});
+}
+function renderSelectedPlaylistPreview(){
+  const root=document.getElementById('playlistPreview');if(!root)return;
+  const pl=spotifySnapshot.selectedPlaylist;
+  const tracks=spotifySnapshot.selectedTracks||[];
+  root.replaceChildren();
+  if(!pl){
+    const empty=document.createElement('div');empty.className='playlist-preview-empty';
+    const tag=document.createElement('span');tag.textContent='SPOTIFY LIBRARY';
+    const title=document.createElement('strong');title.innerHTML='Выбери плейлист,<br>чтобы открыть его.';
+    const note=document.createElement('small');note.textContent='Обложка, описание, состав, последовательность и быстрые действия появятся здесь.';
+    empty.append(tag,title,note);root.appendChild(empty);return;
+  }
+  const hero=document.createElement('div');hero.className='playlist-preview-hero';
+  const art=document.createElement('div');art.className='playlist-preview-art';
+  const image=document.createElement('img');image.alt=`Обложка плейлиста ${pl.name||''}`;image.loading='lazy';image.src=pl.images?.[0]?.url||'';
+  image.onerror=()=>{image.style.display='none';art.classList.add('no-art');};
+  if(!image.src)art.classList.add('no-art');else art.appendChild(image);
+  const details=document.createElement('div');details.className='playlist-preview-details';
+  const eyebrow=document.createElement('div');eyebrow.className='workspace-section-kicker';eyebrow.textContent='SELECTED PLAYLIST / SPOTIFY';
+  const title=document.createElement('h3');title.textContent=pl.name||'Без названия';
+  const desc=document.createElement('p');desc.textContent=pl.description||'У этого плейлиста пока нет описания.';
+  const owner=document.createElement('div');owner.className='playlist-preview-owner';owner.textContent=`${pl.owner?.display_name||'Spotify'} · ${tracks.length} загружено из ${pl.tracks?.total??tracks.length} треков`;
+  const actions=document.createElement('div');actions.className='playlist-preview-actions';
+  const analyze=document.createElement('button');analyze.type='button';analyze.className='button-primary';analyze.textContent='Разобрать с Жмыхом ↗';analyze.addEventListener('click',()=>document.getElementById('spotifyAnalyze').click());
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Открыть редактор';edit.addEventListener('click',()=>{studioSetView('editor');syncEditorPlaylistOptions();document.getElementById('editorPlaylistSelect').value=pl.id;loadEditorFromSelected();});
+  const open=document.createElement('a');open.href=pl.external_urls?.spotify||'#';open.target='_blank';open.rel='noopener noreferrer';open.textContent='Открыть в Spotify ↗';if(open.href==='#')open.removeAttribute('href');
+  actions.append(analyze,edit,open);
+  details.append(eyebrow,title,desc,owner,actions);
+  hero.append(art,details);root.appendChild(hero);
+  const stats=document.createElement('div');stats.className='playlist-preview-stats';
+  const artistCounts=new Map();tracks.forEach(t=>String(t.artists||'').split(/,\s*/).filter(Boolean).forEach(a=>artistCounts.set(a,(artistCounts.get(a)||0)+1)));
+  const top=[...artistCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+  [[String(pl.tracks?.total??tracks.length),'TRACKS'],[String(new Set(tracks.map(t=>t.artists).join(',').split(/,\s*/).filter(Boolean)).size),'ARTISTS'],[top.join(' · ')||'—','MOST PRESENT']].forEach(([value,label])=>{const item=document.createElement('div');const v=document.createElement('strong');v.textContent=value;const l=document.createElement('span');l.textContent=label;item.append(v,l);stats.appendChild(item);});
+  root.appendChild(stats);
+  const sample=document.createElement('div');sample.className='playlist-preview-sample';
+  const sampleHead=document.createElement('div');sampleHead.className='playlist-preview-sample-head';sampleHead.textContent='FIRST TRACKS / SEQUENCE PREVIEW';
+  const list=document.createElement('ol');tracks.slice(0,5).forEach((t,i)=>{const li=document.createElement('li');const n=document.createElement('span');n.textContent=String(i+1).padStart(2,'0');const name=document.createElement('strong');name.textContent=t.name;const artist=document.createElement('small');artist.textContent=t.artists;li.append(n,name,artist);list.appendChild(li);});
+  if(!tracks.length){const li=document.createElement('li');li.textContent='Треки пока не загружены.';list.appendChild(li);}
+  sample.append(sampleHead,list);root.appendChild(sample);
+}
+function syncBulkPlaylistOptions(){
+  const select=document.getElementById('bulkTargetPlaylist');if(!select)return;
+  const current=select.value;select.replaceChildren();
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выбери плейлист';select.appendChild(placeholder);
+  (spotifySnapshot.playlists||[]).forEach(pl=>{const option=document.createElement('option');option.value=pl.id;option.textContent=pl.id===spotifySnapshot.selectedPlaylist?.id?`${pl.name} · текущий`:pl.name;option.disabled=pl.id===spotifySnapshot.selectedPlaylist?.id;select.appendChild(option);});
+  if([...select.options].some(o=>o.value===current))select.value=current;
+}
+function updateBulkSelectionUI(){
+  const count=studioState.selectedTrackUris.size;
+  const add=document.getElementById('bulkAddTracks');const clear=document.getElementById('bulkClearSelection');
+  if(add){const target=document.getElementById('bulkTargetPlaylist')?.value;add.disabled=!count||!target||target===spotifySnapshot.selectedPlaylist?.id;}
+  if(clear)clear.disabled=!count;
+  const label=document.getElementById('tracklistCount');if(label)label.textContent=`${(spotifySnapshot.selectedTracks||[]).length} TRACKS · ${count} SELECTED`;
+}
+async function applyBulkAddTracks(){
+  const target=document.getElementById('bulkTargetPlaylist')?.value;
+  const uris=(spotifySnapshot.selectedTracks||[]).filter(t=>studioState.selectedTrackUris.has(t.uri)).map(t=>t.uri).filter(Boolean);
+  if(!target||!uris.length||target===spotifySnapshot.selectedPlaylist?.id)return;
+  const button=document.getElementById('bulkAddTracks');button.disabled=true;button.textContent='Добавляю…';
+  try{
+    for(let i=0;i<uris.length;i+=100){await spotifyApi(`/playlists/${encodeURIComponent(target)}/items`,{method:'POST',body:JSON.stringify({uris:uris.slice(i,i+100)})});}
+    studioNotice(`Добавлено ${uris.length} треков в выбранный плейлист.`,'success');
+    studioState.selectedTrackUris.clear();renderStudioTrackTable();
+  }catch(error){studioNotice(`Не удалось добавить треки: ${error.message}`,'error');}
+  finally{button.textContent='Добавить';updateBulkSelectionUI();}
+}
+function renderStudioLibrary(){
+  const root=document.getElementById('spotifyLibraryList');if(!root)return;
+  const q=(document.getElementById('spotifyLibraryFilter')?.value||'').trim().toLowerCase();
+  root.replaceChildren();syncBulkPlaylistOptions();
+  const list=(spotifySnapshot.playlists||[]).filter(p=>!q||p.name.toLowerCase().includes(q));
+  if(!list.length){root.textContent='Плейлисты не найдены.';return;}
+  list.forEach(pl=>{
+    const button=document.createElement('button');button.type='button';button.className='library-playlist-card'+(spotifySnapshot.selectedPlaylist?.id===pl.id?' selected':'');
+    const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=pl.images?.[0]?.url||'';img.onerror=()=>{img.style.visibility='hidden';};
+    const meta=document.createElement('span');meta.className='library-playlist-meta';
+    const name=document.createElement('strong');name.textContent=pl.name;
+    const count=document.createElement('small');count.textContent=`${pl.tracks?.total??pl.items?.total??0} композиций`;
+    meta.append(name,count);const arrow=document.createElement('i');arrow.textContent='↗';button.append(img,meta,arrow);
+    button.addEventListener('click',async()=>{document.getElementById('spotifyPlaylistSelect').value=pl.id;await selectSpotifyPlaylist(pl.id);studioSetView('spotify');renderStudioLibrary();});root.appendChild(button);
+  });
+}
+function renderStudioTrackTable(){
+  const root=document.getElementById('spotifyTrackTable');if(!root)return;
+  const q=(document.getElementById('spotifyTrackFilter')?.value||'').trim().toLowerCase();root.replaceChildren();
+  let tracks=(spotifySnapshot.selectedTracks||[]).map((t,i)=>({...t,_position:i})).filter(t=>!q||`${t.name} ${t.artists} ${t.album||''}`.toLowerCase().includes(q));
+  if(studioState.trackSortKey!=='position')tracks.sort((a,b)=>String(a[studioState.trackSortKey]||'').localeCompare(String(b[studioState.trackSortKey]||''),'ru',{numeric:true})*studioState.trackSortDirection);
+  if(!tracks.length){root.textContent=spotifySnapshot.selectedTracks.length?'Ничего не найдено по фильтру.':'Выбери плейлист, чтобы увидеть композиции.';updateBulkSelectionUI();return;}
+  const table=document.createElement('table');table.className='studio-track-table';const head=document.createElement('thead');const hr=document.createElement('tr');
+  const selectHead=document.createElement('th');const selectAll=document.createElement('input');selectAll.type='checkbox';selectAll.setAttribute('aria-label','Выбрать все отображаемые треки');selectAll.checked=tracks.length>0&&tracks.every(t=>studioState.selectedTrackUris.has(t.uri));selectAll.addEventListener('change',()=>{tracks.forEach(t=>{if(!t.uri)return;if(selectAll.checked)studioState.selectedTrackUris.add(t.uri);else studioState.selectedTrackUris.delete(t.uri);});renderStudioTrackTable();});selectHead.appendChild(selectAll);hr.appendChild(selectHead);
+  [['#','position'],['Композиция','name'],['Исполнитель','artists'],['Альбом','album'],['Длительность','duration_ms'],['Действия',null]].forEach(([label,key])=>{const th=document.createElement('th');if(key){const sort=document.createElement('button');sort.type='button';sort.textContent=label+(studioState.trackSortKey===key?(studioState.trackSortDirection===1?' ↑':' ↓'):'');sort.addEventListener('click',()=>{if(studioState.trackSortKey===key)studioState.trackSortDirection*=-1;else{studioState.trackSortKey=key;studioState.trackSortDirection=1;}renderStudioTrackTable();});th.appendChild(sort);}else th.textContent=label;hr.appendChild(th);});head.appendChild(hr);table.appendChild(head);
+  const body=document.createElement('tbody');
+  tracks.forEach(t=>{const tr=document.createElement('tr');const checkCell=document.createElement('td');const check=document.createElement('input');check.type='checkbox';check.checked=studioState.selectedTrackUris.has(t.uri);check.disabled=!t.uri;check.setAttribute('aria-label',`Выбрать ${t.name}`);check.addEventListener('change',()=>{if(check.checked)studioState.selectedTrackUris.add(t.uri);else studioState.selectedTrackUris.delete(t.uri);updateBulkSelectionUI();tr.classList.toggle('is-selected',check.checked);});checkCell.appendChild(check);tr.appendChild(checkCell);
+    const values=[String(t._position+1),t.name,t.artists,t.album||'—',t.duration_ms?`${Math.floor(t.duration_ms/60000)}:${String(Math.floor(t.duration_ms/1000)%60).padStart(2,'0')}`:'—'];values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});const actions=document.createElement('td');const queue=document.createElement('button');queue.type='button';queue.textContent='В очередь';queue.disabled=!t.uri;queue.addEventListener('click',()=>queueSpotifyTrack(t,queue));actions.appendChild(queue);tr.appendChild(actions);if(check.checked)tr.classList.add('is-selected');body.appendChild(tr);});table.appendChild(body);root.appendChild(table);updateBulkSelectionUI();
+}
+function renderEditorTracks(){
+  const root=document.getElementById('editorTrackList');if(!root)return;root.replaceChildren();
+  const q=(document.getElementById('editorTrackFilter')?.value||'').toLowerCase();
+  const list=studioState.editorDraft.filter(t=>!q||`${t.name} ${t.artists}`.toLowerCase().includes(q));
+  if(!list.length){root.textContent='Нет композиций для отображения.';return;}
+  const ol=document.createElement('ol');
+  list.forEach(track=>{const index=studioState.editorDraft.indexOf(track);const li=document.createElement('li');li.append(document.createTextNode(`${track.name} — ${track.artists} `));
+    const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=index===0;up.title='Переместить выше';up.addEventListener('click',()=>moveEditorTrack(index,-1));
+    const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=index===studioState.editorDraft.length-1;down.title='Переместить ниже';down.addEventListener('click',()=>moveEditorTrack(index,1));
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Удалить из черновика';remove.addEventListener('click',()=>{studioState.editorDraft.splice(index,1);markEditorDirty();});
+    li.append(up,down,remove);ol.appendChild(li);
+  });root.appendChild(ol);
+  document.getElementById('editorChangeSummary').textContent=studioState.editorDirty?`Подготовлено изменений: ${studioState.editorDraft.length} треков в новой последовательности.`:'Нет неподтверждённых изменений.';
+}
+function markEditorDirty(){studioState.editorDirty=JSON.stringify(studioState.editorDraft.map(t=>t.uri))!==JSON.stringify(studioState.editorOriginal.map(t=>t.uri));renderEditorTracks();}
+function moveEditorTrack(index,delta){const target=index+delta;if(target<0||target>=studioState.editorDraft.length)return;const [item]=studioState.editorDraft.splice(index,1);studioState.editorDraft.splice(target,0,item);markEditorDirty();}
+function loadEditorFromSelected(){studioState.editorOriginal=(spotifySnapshot.selectedTracks||[]).map(t=>({...t}));studioState.editorDraft=studioState.editorOriginal.map(t=>({...t}));studioState.editorDirty=false;renderEditorTracks();if(spotifySnapshot.selectedPlaylist){document.getElementById('editorPlaylistName').value=spotifySnapshot.selectedPlaylist.name||'';document.getElementById('editorPlaylistDescription').value=spotifySnapshot.selectedPlaylist.description||'';document.getElementById('editorPlaylistPublic').checked=Boolean(spotifySnapshot.selectedPlaylist.public);}}
+function isTrackKnown(track){const key=track.uri||track.id;return (spotifySnapshot.savedTracks||[]).some(t=>(t.uri||t.id)===key)||(spotifySnapshot.selectedTracks||[]).some(t=>(t.uri||t.id)===key);}
+function renderDiscoveryResults(tracks){
+  const root=document.getElementById('discoveryResults');root.replaceChildren();
+  const hide=document.getElementById('discoveryHideKnown').checked;
+  const filtered=tracks.filter(t=>!hide||!isTrackKnown(compactTrack(t)));
+  studioState.discoveryLastResults=tracks;
+  if(!filtered.length){root.textContent=tracks.length?'Все найденные композиции уже есть в твоей коллекции. Отключи фильтр, чтобы увидеть их.':'Ничего не найдено.';return;}
+  const rationale=document.createElement('p');rationale.textContent=studioState.discoveryReason;root.appendChild(rationale);
+  const ol=document.createElement('ol');filtered.forEach(track=>{const li=document.createElement('li');const name=document.createElement('strong');name.textContent=track.name;const meta=document.createElement('span');meta.textContent=` — ${(track.artists||[]).map(a=>a.name).join(', ')} · ${track.album?.name||''}`;li.append(name,meta,document.createTextNode(' '));
+    const add=document.createElement('button');add.type='button';add.textContent='В выбранный плейлист';add.addEventListener('click',()=>addSpotifyTrackToPlaylist(track,add));
+    const queue=document.createElement('button');queue.type='button';queue.textContent='В очередь';queue.addEventListener('click',()=>queueSpotifyTrack(track,queue));
+    const save=document.createElement('button');save.type='button';save.textContent='Сохранить в Spotify';save.addEventListener('click',()=>saveSpotifyTrack(track,save));
+    li.append(add,queue,save);ol.appendChild(li);
+  });root.appendChild(ol);
+}
+async function runDiscoverySearch(query,reason='Результаты поиска Spotify по твоему запросу'){
+  studioState.discoveryReason=reason;
+  const button=document.getElementById('discoverySearchButton');button.disabled=true;button.textContent='Ищу…';
+  try{const data=await spotifyApi(`/search?type=track,artist&limit=30&q=${encodeURIComponent(query)}`);const tracks=data?.tracks?.items||[];renderDiscoveryResults(tracks);studioNotice(`По запросу найдено композиций: ${tracks.length}.`,'success');}
+  catch(error){studioNotice(`Поиск не выполнен: ${error.message}`,'error');}
+  finally{button.disabled=false;button.textContent='Найти музыку';}
+}
+async function saveSpotifyTrack(track,button){button.disabled=true;try{await spotifyApi(`/me/tracks?ids=${encodeURIComponent(track.id)}`,{method:'PUT'});button.textContent='Сохранено ✓';studioNotice(`«${track.name}» добавлен в сохранённые треки.`,'success');}catch(error){studioNotice(error.message,'error');button.disabled=false;}}
+async function loadSpotifyQueue(){
+  const root=document.getElementById('spotifyQueueList');root.replaceChildren();
+  try{const data=await spotifyApi('/me/player/queue');const items=data?.queue||[];if(!items.length){root.textContent='Очередь пуста.';return;}items.forEach(t=>{const li=document.createElement('li');li.textContent=`${t.name} — ${(t.artists||[]).map(a=>a.name).join(', ')}`;root.appendChild(li);});}
+  catch(error){root.textContent=`Не удалось получить очередь: ${error.message}`;}
+}
+async function loadLibraryCollection(kind){
+  const root=document.getElementById('libraryResults');root.replaceChildren();root.textContent='Загрузка…';
+  try{let data=[];
+    if(kind==='saved'){const items=await spotifyAllPages('/me/tracks?limit=50',500);data=items.map(x=>x.track).filter(Boolean);}
+    if(kind==='recent'){const result=await spotifyApi('/me/player/recently-played?limit=50');data=(result.items||[]).map(x=>x.track).filter(Boolean);}
+    if(kind==='top'){const result=await spotifyApi('/me/top/tracks?time_range=medium_term&limit=50');data=result.items||[];}
+    if(kind==='artists'){const result=await spotifyApi('/me/following?type=artist&limit=50');const artists=result.artists?.items||[];root.replaceChildren();const ul=document.createElement('ul');artists.forEach(a=>{const li=document.createElement('li');li.textContent=`${a.name}${a.genres?.length?' — '+a.genres.slice(0,3).join(', '):''}`;ul.appendChild(li);});root.appendChild(ul);return;}
+    root.replaceChildren();if(!data.length){root.textContent='Здесь пока пусто.';return;}const ol=document.createElement('ol');data.forEach(t=>{const li=document.createElement('li');li.textContent=`${t.name} — ${(t.artists||[]).map(a=>a.name).join(', ')}`;ol.appendChild(li);});root.appendChild(ol);
+  }catch(error){root.textContent=`Не удалось загрузить данные: ${error.message}`;}
+}
+async function applyEditorChanges(){
+  const pl=spotifySnapshot.selectedPlaylist;if(!pl){studioNotice('Сначала выбери плейлист.','error');return;}
+  if(!studioState.editorDirty){studioNotice('Изменений для применения нет.');return;}
+  if(!confirm(`Применить новый порядок для «${pl.name}»? Изменения будут отправлены в Spotify.`))return;
+  const button=document.getElementById('editorApplyChanges');button.disabled=true;
+  try{
+    const uris=studioState.editorDraft.map(t=>t.uri).filter(Boolean);
+    await spotifyApi(`/playlists/${encodeURIComponent(pl.id)}/items`,{method:'PUT',body:JSON.stringify({uris:uris.slice(0,100)})});
+    for(let i=100;i<uris.length;i+=100){await spotifyApi(`/playlists/${encodeURIComponent(pl.id)}/items`,{method:'POST',body:JSON.stringify({uris:uris.slice(i,i+100)})});}
+    await selectSpotifyPlaylist(pl.id);loadEditorFromSelected();studioNotice('Порядок плейлиста обновлён в Spotify.','success');
+  }catch(error){studioNotice(`Не удалось применить изменения: ${error.message}`,'error');}
+  finally{button.disabled=false;}
+}
+async function refreshSpotifyPlayerLight(){
+  if(!studioConnected()||document.hidden||studioState.busy)return;
+  const now=Date.now();if(now-studioState.lastPlayerPoll<studioState.playerBackoff)return;
+  studioState.lastPlayerPoll=now;
+  try{const state=await spotifyApi('/me/player');renderSpotifyCurrent(state);studioState.playerBackoff=3000;updateStudioOverview();}
+  catch(error){if(error.status===429){studioState.playerBackoff=Math.min(30000,Math.max(5000,Number(error.retryAfter||5)*1000));}else if(error.status===401){studioState.playerBackoff=15000;}else{studioState.playerBackoff=Math.min(15000,studioState.playerBackoff+1500);}}
+}
+async function checkSelectedPlaylistForExternalChanges(){
+  const pl=spotifySnapshot.selectedPlaylist;
+  if(!studioConnected()||!pl||document.hidden||studioState.editorDirty)return;
+  try{
+    const meta=await spotifyApi(`/playlists/${encodeURIComponent(pl.id)}?fields=id,name,snapshot_id,tracks(total)`);
+    if(meta?.snapshot_id&&meta.snapshot_id!==studioState.lastPlaylistSnapshot){
+      const hadSnapshot=Boolean(studioState.lastPlaylistSnapshot);
+      studioState.lastPlaylistSnapshot=meta.snapshot_id;
+      if(hadSnapshot){
+        spotifySnapshot.selectedTracks=await loadSpotifyPlaylistItems(pl.id);
+        await persistPlaylistToServer(pl,spotifySnapshot.selectedTracks);
+        renderSpotifyPlaylistDetails();renderSelectedPlaylistPreview();renderStudioTrackTable();updateStudioOverview();
+        if(!studioState.editorDirty)loadEditorFromSelected();
+        studioNotice(`Плейлист «${pl.name}» обновлён из Spotify.`,'success');
+      }
+    }
+  }catch(error){if(error.status===429)studioState.playerBackoff=Math.max(studioState.playerBackoff,10000);}
+}
+function startStudioBackgroundSync(){
+  if(studioState.playerPollTimer)clearInterval(studioState.playerPollTimer);
+  if(studioState.localSaveTimer)clearInterval(studioState.localSaveTimer);
+  if(studioState.playlistSyncTimer)clearInterval(studioState.playlistSyncTimer);
+  studioState.playerPollTimer=setInterval(()=>{if(!document.hidden)refreshSpotifyPlayerLight();},1000);
+  studioState.localSaveTimer=setInterval(studioSaveLocalState,2500);
+  studioState.playlistSyncTimer=setInterval(()=>checkSelectedPlaylistForExternalChanges(),30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&studioConnected()){refreshSpotifyPlayerLight();checkSelectedPlaylistForExternalChanges();}});
+}
+
+// Navigation and workspace actions.
+document.querySelectorAll('#studioNavigation [data-view]').forEach(btn=>btn.addEventListener('click',()=>studioSetView(btn.dataset.view)));
+document.querySelectorAll('[data-open-view]').forEach(btn=>btn.addEventListener('click',()=>studioSetView(btn.dataset.openView)));
+document.getElementById('studioManualSync').addEventListener('click',async()=>{if(!studioConnected()){await startSpotifyLogin();return;}await syncSpotifyProfile();updateStudioOverview();renderStudioLibrary();syncEditorPlaylistOptions();studioNotice('Данные Spotify обновлены.','success');});
+document.getElementById('spotifyLibraryFilter').addEventListener('input',renderStudioLibrary);
+document.getElementById('spotifyTrackFilter').addEventListener('input',renderStudioTrackTable);
+document.getElementById('bulkTargetPlaylist').addEventListener('change',updateBulkSelectionUI);
+document.getElementById('bulkAddTracks').addEventListener('click',applyBulkAddTracks);
+document.getElementById('bulkClearSelection').addEventListener('click',()=>{studioState.selectedTrackUris.clear();renderStudioTrackTable();});
+document.getElementById('spotifyLibraryRefresh').addEventListener('click',async()=>{await loadSpotifyPlaylists();renderStudioLibrary();syncEditorPlaylistOptions();});
+document.getElementById('spotifyQueueRefresh').addEventListener('click',loadSpotifyQueue);
+document.getElementById('discoverySearchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('discoverySearchInput').value.trim();if(q)runDiscoverySearch(q);});
+document.getElementById('discoveryHideKnown').addEventListener('change',()=>renderDiscoveryResults(studioState.discoveryLastResults));
+document.getElementById('discoverySimilarButton').addEventListener('click',()=>{const artist=spotifySnapshot.topArtists[0]?.name;if(!artist){studioNotice('Сначала синхронизируй музыкальный профиль.','error');return;}document.getElementById('discoverySearchInput').value=`artist:${artist}`;runDiscoverySearch(`artist:${artist}`,`Подборка по твоему любимому исполнителю: ${artist}. Это поиск по каталогу Spotify, а не AI-оценка звучания.`);});
+document.getElementById('discoveryTopButton').addEventListener('click',()=>{studioState.discoveryReason='Треки из твоего музыкального топа Spotify — знакомая музыка для ориентира.';renderDiscoveryResults(spotifySnapshot.topTracks.map(t=>({id:t.id,uri:t.uri,name:t.name,artists:(t.artists||[]).map(name=>({name})),album:{name:t.album||''}})));});
+document.getElementById('editorReload').addEventListener('click',async()=>{const id=document.getElementById('editorPlaylistSelect').value;if(id){await selectSpotifyPlaylist(id);loadEditorFromSelected();}});
+document.getElementById('editorPlaylistSelect').addEventListener('change',async e=>{const id=e.target.value;if(id){document.getElementById('spotifyPlaylistSelect').value=id;await selectSpotifyPlaylist(id);loadEditorFromSelected();}});
+document.getElementById('editorTrackFilter').addEventListener('input',renderEditorTracks);
+document.getElementById('editorDiscardChanges').addEventListener('click',()=>{loadEditorFromSelected();studioNotice('Локальные изменения отменены.');});
+document.getElementById('editorApplyChanges').addEventListener('click',applyEditorChanges);
+document.getElementById('editorSaveMetadata').addEventListener('click',async()=>{const pl=spotifySnapshot.selectedPlaylist;if(!pl){studioNotice('Сначала выбери плейлист.','error');return;}try{await spotifyApi(`/playlists/${encodeURIComponent(pl.id)}`,{method:'PUT',body:JSON.stringify({name:document.getElementById('editorPlaylistName').value.trim(),description:document.getElementById('editorPlaylistDescription').value.trim(),public:document.getElementById('editorPlaylistPublic').checked})});pl.name=document.getElementById('editorPlaylistName').value.trim();pl.description=document.getElementById('editorPlaylistDescription').value.trim();pl.public=document.getElementById('editorPlaylistPublic').checked;syncEditorPlaylistOptions();renderStudioLibrary();studioNotice('Сведения плейлиста сохранены.','success');}catch(error){studioNotice(error.message,'error');}});
+document.getElementById('editorCreatePlaylist').addEventListener('click',async()=>{const name=document.getElementById('editorCreateName').value.trim();if(!name){studioNotice('Введи название нового плейлиста.','error');return;}try{const profile=JSON.parse(sessionStorage.getItem('spotify_profile')||'{}');const created=await spotifyApi(`/users/${encodeURIComponent(profile.id)}/playlists`,{method:'POST',body:JSON.stringify({name,description:'Создано в Kagebozhu Music Studio',public:false})});document.getElementById('editorCreateName').value='';await loadSpotifyPlaylists();document.getElementById('spotifyPlaylistSelect').value=created.id;await selectSpotifyPlaylist(created.id);syncEditorPlaylistOptions();document.getElementById('editorPlaylistSelect').value=created.id;loadEditorFromSelected();studioNotice(`Плейлист «${name}» создан.`,'success');}catch(error){studioNotice(`Не удалось создать плейлист: ${error.message}`,'error');}});
+document.getElementById('libraryLoadSaved').addEventListener('click',()=>loadLibraryCollection('saved'));
+document.getElementById('libraryLoadRecent').addEventListener('click',()=>loadLibraryCollection('recent'));
+document.getElementById('libraryLoadTop').addEventListener('click',()=>loadLibraryCollection('top'));
+document.getElementById('libraryLoadArtists').addEventListener('click',()=>loadLibraryCollection('artists'));
+
+// Move the existing assistant chat into the permanent right-side mount without changing its logic.
+const assistantMount=document.getElementById('assistantMount');
+const assistantWelcome=document.getElementById('zhmykhWelcome');
+const assistantConversation=document.querySelector('.zhmykh-conversation');
+if(assistantMount&&assistantWelcome&&assistantConversation){assistantMount.append(assistantWelcome,assistantConversation);}
+// The old Spotify hub is now nested in the Spotify workspace; keep it as the single source of player controls.
+const spotifyHub=document.getElementById('spotifyHub');
+const spotifyView=document.getElementById('studioView-spotify');
+if(spotifyHub&&spotifyView){const previewAnchor=document.getElementById('playlistPreview');if(previewAnchor)spotifyView.insertBefore(spotifyHub,previewAnchor);else spotifyView.appendChild(spotifyHub);}
+
+// The original editor uses compact track records; retain Spotify IDs for write operations.
+const originalCompactTrack=compactTrack;
+compactTrack=function(track){const compact=originalCompactTrack(track);return {...compact,id:track?.id||'',uri:track?.uri||compact.uri,album:track?.album?.name||compact.album,artists:(track?.artists||[]).map(a=>a.name).join(', ')};};
+
+// Add a compact player state poll and autosave of local workspace state.
+studioRestoreLocalState();
+studioSetView(studioState.view);
+startStudioBackgroundSync();
+
 /* ZHMYKH AI TEST CHAT */
 const zhmykhForm = document.getElementById('zhmykhForm');
 const zhmykhInput = document.getElementById('zhmykhInput');
@@ -2756,8 +3293,8 @@ document.getElementById('loginCancel').addEventListener('click',()=>{ window.loc
     const token = sessionStorage.getItem('spotify_access_token');
     const profile = JSON.parse(sessionStorage.getItem('spotify_profile') || 'null');
 
-    // The dedicated page opens directly into Zhmykh. Spotify consent is requested only here.
-    openZhmykhPage();
+    // Music Studio is a single-page workspace; no /zhmykh route is used.
+    document.getElementById('zhmykhPage').classList.add('open');
     if (isSpotifyCallback) {
         try { await handleSpotifyCallback(); }
         catch (error) {
@@ -2769,8 +3306,10 @@ document.getElementById('loginCancel').addEventListener('click',()=>{ window.loc
     if (token && profile) {
         loginScreen.classList.add('hidden');
         document.getElementById('zhmykhSidebarSyncState').textContent = 'SPOTIFY · ' + (profile.display_name || profile.id || 'ПОДКЛЮЧЁН').toUpperCase();
-        syncSpotifyProfile().catch(error => setSpotifyHubStatus('ОШИБКА СИНХРОНИЗАЦИИ: ' + error.message));
+        document.getElementById('studioConnectionState').textContent = 'SPOTIFY ПОДКЛЮЧЁН';
+        syncSpotifyProfile().then(()=>{updateStudioOverview();renderStudioLibrary();syncEditorPlaylistOptions();if(spotifySnapshot.selectedTracks.length)loadEditorFromSelected();}).catch(error => {setSpotifyHubStatus('ОШИБКА СИНХРОНИЗАЦИИ: ' + error.message);studioNotice(error.message,'error');});
     } else {
+        document.getElementById('studioConnectionState').textContent = 'SPOTIFY НЕ ПОДКЛЮЧЁН';
         loginScreen.classList.remove('hidden');
         loginButton.disabled = false;
         loginButton.textContent = 'Continue';

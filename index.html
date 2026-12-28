@@ -110,6 +110,22 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .mobile-bar button.on{color:var(--text)}.compose{padding-bottom:64px}
 }
 .mobile-bar{display:none}
+
+.toasts{position:fixed;top:14px;right:14px;z-index:80;display:grid;gap:8px;width:min(340px,calc(100vw - 28px))}
+.toast{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#1b1b1b;box-shadow:0 12px 32px #000a;font-size:13px;line-height:1.45;animation:in .2s ease-out}
+.toast i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#0a0a0a;background:#bbb}
+.toast.ok i{background:var(--ok)}.toast.err i{background:var(--err)}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+dialog{margin:auto;width:min(360px,calc(100vw - 32px));padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:#000b}dialog p{font-size:14px;line-height:1.5;margin-bottom:12px}dialog input{width:100%;margin-bottom:12px;flex:none}dialog .toolbar{justify-content:flex-end}
+.pick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;min-height:122px;flex:none}
+.pick button{width:80px;flex:none;border:0;background:none;font-size:11px;color:var(--muted)}
+.pick .cover{margin-bottom:5px}.pick .on{color:var(--text)}.pick .on .cover{outline:2px solid var(--ok);outline-offset:1px}
+.pick span.n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft{border:1px solid var(--warn);border-radius:12px;padding:14px;display:grid;gap:10px}
+.draft strong{color:var(--warn);font-size:12px}.draft h3{font-size:18px;overflow-wrap:anywhere}.draft p{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.task{display:flex;gap:8px;flex-wrap:wrap;flex:none}
 </style>
 </head>
 <body>
@@ -176,6 +192,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
     </form>
   </section>
 </div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <div class="mobile-bar">
   <button type="button" data-mobile="nav">Меню</button>
   <button type="button" data-mobile="chat" class="on">Чат</button>
@@ -219,6 +236,7 @@ const state={
   projects:load(LS.projects,{}),
   lastSync:load(LS.sync,null),
   durations:load("kage.durations.v1",{}),
+  drafts:{},busy:null,
   view:"playlists"
 };
 
@@ -561,7 +579,7 @@ function renderDialogs(){
     const b=document.createElement("button");b.type="button";b.className="dlg-item"+(d.id===state.activeDialogId?" active":"");
     b.innerHTML=`<span class="t">${esc(d.title)}</span><span class="s">${fmt(d.updatedAt)}</span>`;
     b.onclick=()=>{state.activeDialogId=d.id;persistAll();renderDialogs();loadMessages();$("chatTitle").textContent=d.title};
-    b.oncontextmenu=e=>{e.preventDefault();if(confirm("Удалить?")){state.dialogs=state.dialogs.filter(x=>x.id!==d.id);state.activeDialogId=null;ensureDialog();persistAll();renderDialogs();loadMessages()}};
+    b.oncontextmenu=async e=>{e.preventDefault();if(await modal("Удалить этот диалог?","Удалить")){state.dialogs=state.dialogs.filter(x=>x.id!==d.id);state.activeDialogId=null;ensureDialog();persistAll();renderDialogs();loadMessages()}};
     box.appendChild(b);
   });
 }
@@ -573,7 +591,24 @@ function paintMsg(role,text){
   const el=document.createElement("div");el.className="msg "+role;el.textContent=text;
   $("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;return el;
 }
-function addSys(t){return paintMsg("system",t)}
+function addSys(t){
+  const bad=/ошибк|не удалось|не сохран|не обновл|^apply:|^restore:|^синхронизация:/i.test(t);
+  const good=/готово|сохран|примен|\bok\b|загружен/i.test(t);
+  const el=document.createElement("div");el.className="toast"+(bad?" err":good?" ok":"");
+  el.innerHTML=`<i>${bad?"!":good?"✓":"i"}</i><span>${esc(t)}</span>`;
+  el.onclick=()=>el.remove();
+  const box=$("toasts");box.appendChild(el);while(box.children.length>3)box.firstChild.remove();
+  setTimeout(()=>el.remove(),bad?9000:4000);
+}
+/** Своё окно вместо confirm/prompt. value !== undefined — с полем ввода. */
+function modal(text,okLabel,value){
+  return new Promise(done=>{
+    const d=document.createElement("dialog"),input=value!==undefined;
+    d.innerHTML=`<form method="dialog"><p>${esc(text)}</p>${input?`<input class="search-input" value="${esc(value)}">`:""}<div class="toolbar"><button class="btn-secondary" value="no">Отмена</button><button class="btn-primary" value="ok">${esc(okLabel)}</button></div></form>`;
+    d.onclose=()=>{const ok=d.returnValue==="ok";d.remove();done(ok?(input?d.querySelector("input").value:true):null)};
+    document.body.appendChild(d);d.showModal();
+  });
+}
 function storeMsg(role,text){
   const d=activeDlg();d.messages=d.messages||[];d.messages.push({role,text,at:now()});
   if(d.messages.length>100)d.messages=d.messages.slice(-100);
@@ -587,7 +622,7 @@ $("btnNewDialog").onclick=()=>{
   state.dialogs.unshift(d);state.activeDialogId=d.id;persistAll();renderDialogs();loadMessages();
 };
 $("dlgSearch").oninput=renderDialogs;
-$("btnRenameDlg").onclick=()=>{const d=activeDlg();const t=prompt("Имя",d.title);if(!t)return;d.title=t.trim().slice(0,80);d.updatedAt=now();persistAll();renderDialogs();$("chatTitle").textContent=d.title};
+$("btnRenameDlg").onclick=async()=>{const d=activeDlg();const t=await modal("Название диалога","Сохранить",d.title);if(!t)return;d.title=t.trim().slice(0,80);d.updatedAt=now();persistAll();renderDialogs();$("chatTitle").textContent=d.title};
 $("btnClearChat").onclick=()=>{activeDlg().messages=[];persistAll();loadMessages();addSys("Чат очищен")};
 
 /* Workspace */
@@ -726,6 +761,69 @@ function renderDetail(){
   ws(pl.name,"Треки в порядке Spotify",root);
 }
 
+async function spotifyRename(id,name,description){
+  const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:state.token,action:"rename_playlist",playlistId:id,name,description:description||undefined})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||res.status);
+  const row=state.playlists.find(p=>p.id===id);if(row){row.name=name;if(description)row.description=description}
+  if(state.selected?.id===id)state.selected.name=name;
+}
+async function makeDraft(task){
+  const pl=state.selected,old=state.drafts[pl.id];
+  const meta=state.playlists.find(p=>p.id===pl.id)||{};
+  const base=old||{name:pl.name,description:meta.description||""};
+  const tracks=pl.tracks.slice(0,40).map(t=>`${t.name} — ${t.artists}`).join("; ").slice(0,2200);
+  const message=`Подготовь черновик через propose_spotify_write, action rename_playlist, playlistId ${pl.id}. Заполни newName и description (до 300 символов). Что не просят менять, оставь как есть.\nСейчас название: ${base.name}\nСейчас описание: ${base.description}\nЗадача: ${task.slice(0,600)}\nТреки: ${tracks}`;
+  state.busy=pl.id;showControl();
+  try{
+    const res=await fetch("/api/zhmykh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,spotifyToken:state.token,memory:state.memory})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||res.status);
+    const ap=(data.approvals||[]).find(a=>a.action==="rename_playlist");
+    if(!ap)throw new Error("Жмых не прислал черновик. Уточни задачу и отправь ещё раз.");
+    state.drafts[pl.id]={name:ap.newName||base.name,description:(ap.description??base.description).slice(0,300)};
+    addSys("Черновик готов");
+  }catch(e){addSys("Не удалось сделать черновик: "+e.message)}
+  state.busy=null;
+  if(state.view==="control")showControl();
+}
+function renderControlTools(root){
+  const pick=document.createElement("div");pick.className="pick";
+  state.playlists.forEach(p=>{
+    const b=document.createElement("button");b.type="button";if(state.selected?.id===p.id)b.className="on";
+    b.innerHTML=`${coverHtml(p)}<span class="n">${esc(p.name)}</span>`;
+    b.onclick=()=>openPlaylist(p.id,p.name,p.total);
+    pick.appendChild(b);
+  });
+  root.prepend(pick);
+  const pl=state.selected;if(!pl)return;
+  const draft=state.drafts[pl.id],busy=state.busy===pl.id;
+  const box=document.createElement("div");box.style.flex="none";
+  if(busy)box.innerHTML=`<div class="draft"><strong>Жмых пишет черновик…</strong></div>`;
+  else if(draft)box.innerHTML=`<div class="draft"><strong>Черновик, в Spotify ещё не сохранён</strong>
+      <h3>${esc(draft.name)}</h3><p>${esc(draft.description||"Без описания")}</p><span class="muted">${draft.description.length} из 300 символов</span>
+      <div class="toolbar"><button class="btn-primary" type="button" data-a="save">Сохранить</button><button class="btn-secondary" type="button" data-a="edit">Доработать</button><button class="btn-secondary" type="button" data-a="drop">Отказаться</button></div>
+      <div class="task" hidden><input class="search-input" placeholder="Что поправить? Напр.: короче и без пафоса"><button class="btn-primary" type="button" data-a="send">Отправить Жмыху</button></div></div>`;
+  else box.innerHTML=`<div class="task"><input class="search-input" placeholder="Что изменить? Напр.: сделай описание мрачнее"><button class="btn-primary" type="button" data-a="send">Поручить Жмыху</button></div>`;
+  root.querySelector(".hero").after(box);
+  const input=box.querySelector("input");
+  const send=()=>{const t=input.value.trim();if(!t)return input.focus();if(state.busy)return addSys("Жмых ещё пишет прошлый черновик");makeDraft(t)};
+  if(input)input.onkeydown=e=>{if(e.key==="Enter")send()};
+  box.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a;
+    if(a==="send")return send();
+    if(a==="edit"){box.querySelector(".task").hidden=false;return input.focus()}
+    if(a==="drop"){delete state.drafts[pl.id];addSys("Черновик отменён");return showControl()}
+    b.disabled=true;
+    try{
+      await spotifyRename(pl.id,draft.name,draft.description);
+      state.memory.decisions.push({at:now(),status:"approved",summary:"Название и описание: "+draft.name});persistAll();pushMemoryRemote();
+      delete state.drafts[pl.id];addSys("Сохранено в Spotify");
+      if(state.view==="control")showControl();
+    }catch(e){b.disabled=false;addSys("Не сохранилось: "+e.message)}
+  });
+}
+
 function showControl(){
   setNav("control");
   const ids=Object.keys(state.projects);
@@ -741,14 +839,15 @@ function showControl(){
   });
   const root=document.createElement("div");root.style.display="grid";root.style.gap="14px";
   if(state.selected)renderPlaylistView(root);
-  else root.innerHTML="<p class='muted'>Открой плейлист во вкладке «Плейлисты», и он появится здесь.</p>";
+  else root.innerHTML="<p class='muted'>Выбери плейлист, с которым будем работать.</p>";
+  renderControlTools(root);
   const hist=document.createElement("div");hist.innerHTML=html;root.appendChild(hist);
-  ws("Управление / версии",state.selected?"Текущий плейлист и его версии":"Версии плейлистов",root);
+  ws("Управление / версии",state.selected?"Просмотр, черновики и версии":"Выбор плейлиста",root);
   document.querySelectorAll("[data-res]").forEach(btn=>{
     btn.onclick=async()=>{
       const [pid,vid]=btn.dataset.res.split("|");
       const ver=state.projects[pid]?.versions?.find(v=>v.id===vid);
-      if(!ver||!confirm(`Заменить весь состав в Spotify версией из ${ver.uris.length} треков? Всё, чего в ней нет, удалится.`))return;
+      if(!ver||!await modal(`Заменить весь состав в Spotify версией из ${ver.uris.length} треков? Всё, чего в ней нет, удалится.`,"Восстановить"))return;
       try{
         const token=state.token||sessionStorage.getItem("spotify_access_token");
         const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:token,action:"replace_order",playlistId:pid,fullOrderUris:ver.uris||[],allowShrink:true})});
@@ -899,6 +998,13 @@ async function sendToZhmykh(text){
 }
 
 function showOpResult(reply,trace,approvals){
+  const mine=(approvals||[]).find(a=>a.action==="rename_playlist"&&a.playlistId&&a.playlistId===state.selected?.id);
+  if(mine){
+    const meta=state.playlists.find(p=>p.id===mine.playlistId)||{};
+    state.drafts[mine.playlistId]={name:mine.newName||state.selected.name,description:(mine.description??meta.description??"").slice(0,300)};
+    approvals=approvals.filter(a=>a!==mine);
+    showControl();addSys("Черновик готов, он в «Управлении»");
+  }
   const body=$("wsBody");
   if(Array.isArray(trace)&&trace.length){
     const labels={get_playlists:"Список плейлистов",get_playlist_tracks:"Состав плейлиста",search_catalog:"Поиск",get_top_tracks:"Топ треков",get_top_artists:"Топ артистов",get_recently_played:"Недавние",get_saved_tracks:"Liked",analyze_playlist:"Анализ",propose_spotify_write:"Черновик изменения"};
@@ -924,7 +1030,7 @@ function showOpResult(reply,trace,approvals){
   const card=document.createElement("div");card.className="card";
   card.innerHTML=`<div class="card-head"><h3>Ответ Жмыха</h3><span>${new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}</span></div>
     <div class="card-body"><p style="white-space:pre-wrap">${esc(reply)}</p></div>`;
-  body.prepend(card);
+  if(state.view!=="control")body.prepend(card);
 }
 
 async function applyAp(ap,card){

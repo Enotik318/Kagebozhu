@@ -194,6 +194,8 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
 /** Spotify playlist total is under tracks.total */
 function playlistTotal(p){
+  // Spotify responses may expose the playlist count as items.total or tracks.total.
+  if(typeof p?.items?.total==="number")return p.items.total;
   if(typeof p?.tracks?.total==="number")return p.tracks.total;
   if(typeof p?.tracks==="number")return p.tracks;
   return null;
@@ -276,17 +278,25 @@ async function spotifyApi(path,opt={}){
 async function spotifyPages(firstPath, max=500){
   const items=[];
   let path=firstPath;
-  let guard=0;
-  while(path && items.length<max && guard++<20){
-    const data=await spotifyApi(path);
-    items.push(...(data.items||[]));
-    path=data.next?data.next.replace("https://api.spotify.com/v1",""):null;
+  const seen=new Set();
+  let pages=0;
+  while(path && items.length<max && pages<250){
+    const requestUrl=path.startsWith("http")?path:"https://api.spotify.com/v1"+path;
+    if(seen.has(requestUrl))throw new Error("Spotify pagination: повторилась ссылка следующей страницы.");
+    seen.add(requestUrl);
+    pages++;
+    const data=await spotifyApi(path.startsWith("http")?path.replace("https://api.spotify.com/v1",""):path);
+    if(!data || !Array.isArray(data.items))throw new Error("Spotify вернул некорректную страницу списка.");
+    items.push(...data.items);
+    path=data.next||null;
+    if(path && path.startsWith("https://api.spotify.com/v1"))path=path.slice("https://api.spotify.com/v1".length);
   }
+  if(path && items.length<max)throw new Error("Spotify: достигнут лимит страниц до завершения синхронизации.");
   return items.slice(0,max);
 }
 
 async function fetchAllPlaylists(){
-  const items=await spotifyPages("/me/playlists?limit=50",100);
+  const items=await spotifyPages("/me/playlists?limit=50",1000);
   state.playlists=items.map(p=>({
     id:p.id,
     name:p.name||"Без названия",
@@ -300,32 +310,38 @@ async function fetchAllPlaylists(){
 }
 
 async function fetchPlaylistTracks(playlistId, max=10000){
-  // Working production path from index-58: /playlists/{id}/items
+  // Spotify playlist contents: /items. Keep /tracks only as a compatibility fallback.
   let items;
   try{
     items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/items?limit=50`, max);
-  }catch(e1){
+  }catch(itemsError){
     try{
       items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`, max);
-    }catch(e2){
-      throw new Error((e1&&e1.message)||(e2&&e2.message)||"Не удалось загрузить треки");
+    }catch(legacyError){
+      throw new Error(itemsError?.message||legacyError?.message||"Не удалось загрузить треки Spotify.");
     }
   }
-  return items.map((x,i)=>{
-    const t=x.item||x.track||null;
-    if(!t||t.is_local)return null;
-    if(t.type && t.type!=="track")return null;
-    return{
-      position:i+1,
-      id:t.id||"",
-      uri:t.uri||"",
-      name:t.name||"?",
-      artists:(t.artists||[]).map(a=>a.name).join(", "),
-      album:t.album?.name||"",
-      url:t.external_urls?.spotify||"",
-      duration_ms:t.duration_ms||0
-    };
-  }).filter(Boolean);
+  const tracks=[];
+  items.forEach((entry,index)=>{
+    const track=entry?.item||entry?.track||null;
+    if(!track || track.type==="episode")return;
+    // Local tracks are valid playlist entries too; don't silently drop them.
+    const name=String(track.name||"").trim();
+    const artists=(track.artists||[]).map(a=>a?.name||"").filter(Boolean).join(", ");
+    if(!name || !artists)return;
+    tracks.push({
+      position:index+1,
+      id:track.id||"",
+      uri:track.uri||"",
+      name,
+      artists,
+      album:track.album?.name||"",
+      url:track.external_urls?.spotify||"",
+      duration_ms:track.duration_ms||0,
+      is_local:!!track.is_local
+    });
+  });
+  return tracks;
 }
 
 function getPlaylistWorkspaceId(){
@@ -341,9 +357,12 @@ function getPlaylistWorkspaceId(){
 async function persistPlaylistToServer(playlist, tracks){
   const workspaceId=getPlaylistWorkspaceId();
   const playlistId=String(playlist.id||"");
+  if(!playlistId)throw new Error("Не указан Spotify playlist id.");
+  if(!Array.isArray(tracks))throw new Error("Spotify не вернул массив треков.");
+  const expected=playlistTotal(playlist);
+  if(expected>0 && tracks.length===0)throw new Error(`Spotify сообщил ${expected} элементов, но не вернул ни одного трека. Старую синхронизацию не перезаписываю.`);
   const chunkSize=100;
-  const chunkCount=Math.ceil(tracks.length/chunkSize)||0;
-  if(!chunkCount) throw new Error("В плейлисте нет доступных треков.");
+  const chunkCount=Math.max(1,Math.ceil(tracks.length/chunkSize));
   for(let i=0;i<chunkCount;i++){
     const slice=tracks.slice(i*chunkSize,(i+1)*chunkSize).map(t=>({
       name:t.name, artists:t.artists, album:t.album||"", uri:t.uri||"", url:t.url||"", duration_ms:t.duration_ms||0, id:t.id||""
@@ -374,6 +393,16 @@ async function persistPlaylistToServer(playlist, tracks){
   return data;
 }
 
+async function readPlaylistFromServer(playlistId){
+  const workspaceId=getPlaylistWorkspaceId();
+  const url=`/api/playlist/data?workspaceId=${encodeURIComponent(workspaceId)}&playlistId=${encodeURIComponent(playlistId)}`;
+  const res=await fetch(url);
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!Array.isArray(data.tracks))throw new Error(data.error||"Нет сохранённой синхронизации");
+  state.storedPlaylistRef={workspaceId,playlistId};
+  return data;
+}
+
 async function fullSync(){
   await fetchAllPlaylists();
   const [topT,topA,recent]=await Promise.all([
@@ -396,15 +425,41 @@ async function fullSync(){
       tracks:state.selected.tracks.slice(0,100).map(t=>({name:t.name,artists:t.artists,uri:t.uri,id:t.id,album:t.album}))
     };
   }
-  state.lastSync={at:now(),playlists:state.playlists.length,withCounts:state.playlists.filter(p=>p.total!=null).length};
+  // Синхронизируем состав каждого плейлиста в KV, а не только список и totals.
+  let tracksSynced=0, playlistsSynced=0;
+  const syncErrors=[];
+  for(let i=0;i<state.playlists.length;i++){
+    const playlist=state.playlists[i];
+    try{
+      const tracks=await fetchPlaylistTracks(playlist.id,10000);
+      if(playlist.total>0 && tracks.length===0)throw new Error(`Spotify сообщил ${playlist.total} элементов, но состав пустой.`);
+      await persistPlaylistToServer(playlist,tracks);
+      tracksSynced+=tracks.length;
+      playlistsSynced++;
+      if(state.selected?.id===playlist.id){
+        state.selected={...state.selected,total:playlist.total??tracks.length,tracks};
+      }
+    }catch(error){
+      syncErrors.push(`${playlist.name}: ${error.message}`);
+    }
+    $("syncLine").textContent=`Синхронизация: ${i+1}/${state.playlists.length} · ${tracksSynced} треков`;
+  }
+  if(state.selected){
+    state.storedPlaylistRef={workspaceId:getPlaylistWorkspaceId(),playlistId:state.selected.id};
+    state.context.selectedPlaylist={id:state.selected.id,name:state.selected.name,total:state.selected.tracks.length,tracks:state.selected.tracks.slice(0,120).map(t=>({name:t.name,artists:t.artists,uri:t.uri,id:t.id,album:t.album}))};
+  }else{
+    state.storedPlaylistRef=null;
+  }
+  state.lastSync={at:now(),playlists:state.playlists.length,withCounts:state.playlists.filter(p=>p.total!=null).length,playlistsSynced,tracksSynced,errors:syncErrors};
   persistAll();updateSyncLine();
+  if(syncErrors.length) addSys(`Не удалось синхронизировать ${syncErrors.length} плейлист(а): ${syncErrors.slice(0,4).join("; ")}`);
   return state.context;
 }
 
 function updateSyncLine(){
   const s=state.lastSync;
   $("syncLine").textContent=s?.at
-    ? `Синхронизация: ${fmt(s.at)} · ${s.playlists} плейлистов`
+    ? `Синхронизация: ${fmt(s.at)} · ${s.playlistsSynced??s.playlists}/${s.playlists} плейлистов · ${s.tracksSynced??0} треков`
     : "Синхронизация: ещё не было";
 }
 
@@ -555,8 +610,15 @@ function renderGrid(filter=""){
 async function openPlaylist(id,name,totalHint){
   ws(name,"Загрузка состава…","<p class='muted'>Пагинация Spotify…</p>");
   try{
-    const tracks=await fetchPlaylistTracks(id,500);
-    const total=typeof totalHint==="number"?totalHint:tracks.length;
+    // Spotify is the source of truth. KV is refreshed only after a successful live read.
+    const playlistMeta=state.playlists.find(p=>p.id===id)||{id,name,total:totalHint};
+    const tracks=await fetchPlaylistTracks(id,10000);
+    const total=typeof totalHint==="number"?totalHint:(playlistTotal(playlistMeta)??tracks.length);
+    if(total>0 && tracks.length===0)throw new Error(`Spotify сообщил ${total} элементов, но вернул пустой состав. Проверь доступ и разрешения.`);
+    if(tracks.length>0 || total===0){
+      try{await persistPlaylistToServer({...playlistMeta,id,name},tracks);}
+      catch(storageError){addSys("Spotify загружен, но KV не обновлён: "+storageError.message);}
+    }
     state.selected={id,name,total,tracks};
     // fix list total if was null
     const row=state.playlists.find(p=>p.id===id);if(row){row.total=Math.max(total||0,tracks.length)}
@@ -569,13 +631,7 @@ async function openPlaylist(id,name,totalHint){
     persistAll();
     renderDetail();
     addSys(`«${name}»: загружено ${tracks.length} треков (Spotify total ${total}).`);
-    // Push to Playlist Engine KV so Zhmykh can read full list server-side
-    try{
-      await persistPlaylistToServer({id,name,description:row?.description||""}, tracks);
-      addSys("Playlist Engine: плейлист сохранён на сервере для Жмыха.");
-    }catch(storageError){
-      addSys("Локально треки есть. KV: "+storageError.message);
-    }
+    if(tracks.length || total===0)addSys(`Playlist Engine: сохранено ${tracks.length} треков.`);
   }catch(e){
     ws(name,"Ошибка",`<div class="card"><div class="card-body"><p>${esc(e.message)}</p><button class="btn-secondary" id="bk">Назад</button></div></div>`);
     $("bk").onclick=showPlaylists;

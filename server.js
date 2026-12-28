@@ -6,7 +6,7 @@
 const MAX_TRACKS_PER_CHUNK = 100;
 const PLAYLIST_TTL = 60 * 60 * 24 * 90;
 const MAX_OPERATOR_STEPS = 8;
-const MAX_SPOTIFY_PAGES = 12;
+const MAX_SPOTIFY_PAGES = 220;
 
 function json(data, status = 200) {
   return Response.json(data, {
@@ -135,12 +135,22 @@ async function spotifyCollect(token, path, maxItems = 200) {
   const items = [];
   let next = path;
   let pages = 0;
+  const seen = new Set();
   while (next && items.length < maxItems && pages < MAX_SPOTIFY_PAGES) {
+    const requestPath = next.startsWith("https://api.spotify.com/v1")
+      ? next.slice("https://api.spotify.com/v1".length)
+      : next;
+    if (seen.has(requestPath)) return { ok: false, error: "Spotify pagination: повторилась ссылка следующей страницы." };
+    seen.add(requestPath);
     pages += 1;
-    const result = await spotifyFetch(token, next);
+    const result = await spotifyFetch(token, requestPath);
     if (!result.ok) return result;
-    items.push(...(result.data?.items || []));
-    next = result.data?.next ? result.data.next.replace("https://api.spotify.com/v1", "") : null;
+    if (!Array.isArray(result.data?.items)) return { ok: false, error: "Spotify вернул некорректную страницу списка." };
+    items.push(...result.data.items);
+    next = result.data.next || null;
+  }
+  if (next && items.length < maxItems) {
+    return { ok: false, error: "Spotify: достигнут лимит страниц до завершения синхронизации." };
   }
   return { ok: true, data: items.slice(0, maxItems) };
 }
@@ -225,7 +235,7 @@ const TOOL_DECLARATIONS = [
       type: "object",
       properties: {
         playlistId: { type: "string" },
-        limit: { type: "integer", description: "1–300, default 150" }
+        limit: { type: "integer", description: "1–10000, default 10000" }
       },
       required: ["playlistId"]
     }
@@ -324,11 +334,13 @@ async function executeTool(name, args, token) {
           id: p.id,
           name: p.name,
           tracksTotal:
-            typeof p.tracks?.total === "number"
-              ? p.tracks.total
-              : typeof p.tracks === "number"
-                ? p.tracks
-                : null,
+            typeof p.items?.total === "number"
+              ? p.items.total
+              : typeof p.tracks?.total === "number"
+                ? p.tracks.total
+                : typeof p.tracks === "number"
+                  ? p.tracks
+                  : null,
           public: p.public,
           owner: p.owner?.display_name || p.owner?.id || "",
           description: (p.description || "").slice(0, 200)
@@ -337,27 +349,27 @@ async function executeTool(name, args, token) {
     }
     case "get_playlist_tracks": {
       if (!a.playlistId) return { ok: false, error: "playlistId обязателен" };
-      const limit = Math.min(500, Math.max(1, Number(a.limit) || 200));
-      // Spotify Web API: playlist contents are under /items (not only /tracks)
-      let result = await spotifyCollect(
+      const limit = Math.min(10000, Math.max(1, Number(a.limit) || 10000));
+      const result = await spotifyCollect(
         token,
         `/playlists/${encodeURIComponent(a.playlistId)}/items?limit=50`,
         limit
       );
-      if (!result.ok) {
-        result = await spotifyCollect(
-          token,
-          `/playlists/${encodeURIComponent(a.playlistId)}/tracks?limit=100`,
-          limit
-        );
-        if (!result.ok) return result;
-      }
+      if (!result.ok) return result;
       const tracks = result.data
         .map((x, i) => {
           const raw = x.item || x.track || x;
-          if (!raw || raw.type === "episode" || raw.is_local) return null;
+          if (!raw || raw.type === "episode") return null;
           if (raw.type && raw.type !== "track") return null;
-          const m = mapTrack(raw);
+          const m = mapTrack(raw) || (raw.is_local ? compactTrack({
+            name: raw.name,
+            artists: (raw.artists || []).map((artist) => artist.name).join(", "),
+            album: raw.album?.name || "",
+            uri: raw.uri || "",
+            url: "",
+            duration_ms: raw.duration_ms || 0,
+            id: raw.id || ""
+          }) : null);
           return m ? { position: i + 1, ...m } : null;
         })
         .filter(Boolean);
@@ -564,7 +576,7 @@ export default {
       return json({
         status: "online",
         project: "Kagebozhu",
-        version: "0.8.1-items-fix",
+        version: "0.8.2-sync-pagination",
         aiModel: env.GEMINI_MODEL || "gemini-2.0-flash",
         aiConfigured: Boolean(env.GEMINI_API_KEY),
         playlistStorageConfigured: Boolean(env.PLAYLISTS),

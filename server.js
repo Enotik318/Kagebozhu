@@ -131,6 +131,15 @@ async function spotifyFetch(token, path, options = {}) {
   }
 }
 
+// Новые приложения Spotify пишут в /items, старые (extended quota) — в /tracks.
+async function playlistWrite(token, playlistId, method, body) {
+  const base = `/playlists/${encodeURIComponent(playlistId)}`;
+  const result = await spotifyFetch(token, `${base}/items`, { method, body: JSON.stringify(body) });
+  if (result.ok || ![403, 404].includes(result.status)) return result;
+  const old = body.items ? { tracks: body.items } : body;
+  return spotifyFetch(token, `${base}/tracks`, { method, body: JSON.stringify(old) });
+}
+
 async function spotifyCollect(token, path, maxItems = 200) {
   const items = [];
   let next = path;
@@ -458,7 +467,7 @@ async function executeTool(name, args, token) {
           playlistId: a.playlistId || null,
           playlistName: a.playlistName || null,
           uris: Array.isArray(a.uris) ? a.uris.slice(0, 100) : [],
-          fullOrderUris: Array.isArray(a.fullOrderUris) ? a.fullOrderUris.slice(0, 500) : [],
+          fullOrderUris: Array.isArray(a.fullOrderUris) ? a.fullOrderUris.slice(0, 10000) : [],
           newName: a.newName || null,
           description: a.description || null,
           reason: String(a.reason || "").slice(0, 1000),
@@ -483,14 +492,7 @@ function extractText(parts) {
 }
 
 function collectApprovals(trace) {
-  const list = [];
-  for (const t of trace || []) {
-    try {
-      const parsed = JSON.parse(t.preview || "{}");
-      if (parsed?.data?.type === "pending_approval") list.push(parsed.data);
-    } catch {}
-  }
-  return list;
+  return (trace || []).map((t) => t.approval).filter(Boolean);
 }
 
 async function runGeminiOperator({ apiKey, model, systemInstruction, contents, token }) {
@@ -506,7 +508,7 @@ async function runGeminiOperator({ apiKey, model, systemInstruction, contents, t
       contents: workingContents,
       tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
       toolConfig: { functionCallingConfig: { mode: "AUTO" } },
-      generationConfig: { temperature: 0.5, maxOutputTokens: 2048, topP: 0.9 }
+      generationConfig: { temperature: 0.5, maxOutputTokens: 8192, topP: 0.9 }
     };
 
     let aiResponse;
@@ -551,7 +553,7 @@ async function runGeminiOperator({ apiKey, model, systemInstruction, contents, t
         args: call.args,
         ok: Boolean(toolResult.ok),
         ms: Date.now() - started,
-        preview: JSON.stringify(toolResult).slice(0, 500)
+        approval: toolResult?.data?.type === "pending_approval" ? toolResult.data : null
       });
       responseParts.push({ functionResponse: { name: call.name, response: toolResult } });
     }
@@ -572,6 +574,8 @@ const SYSTEM_BASE = `Ты — Жмых, музыкальный ИИ-операт
 
 Ты управляешь плейлистами через инструменты Spotify. Не выдумывай состав плейлиста — вызывай get_playlist_tracks.
 Не выдумывай BPM/key/energy.
+Находи плейлист по названию в списке ПЛЕЙЛИСТЫ и сам бери его id. Никогда не показывай id пользователю и не проси их.
+Название и описание меняй действием rename_playlist (поля newName и description).
 Изменения Spotify только через propose_spotify_write (черновик); пользователь подтверждает в UI.
 Отвечай на русском, если пользователь пишет по-русски.
 Используй музыкальную память и историю версий из контекста, если они переданы.
@@ -661,8 +665,8 @@ export default {
           at: version.at || new Date().toISOString(),
           reason: String(version.reason || "snapshot").slice(0, 200),
           name: String(version.name || "").slice(0, 200),
-          total: version.uris.length,
-          uris: version.uris.slice(0, 500),
+          total: Math.min(version.uris.length, 10000),
+          uris: version.uris.slice(0, 10000),
           tracks: Array.isArray(version.tracks) ? version.tracks.slice(0, 200) : []
         });
         if (data.versions.length > 30) data.versions = data.versions.slice(-30);
@@ -774,7 +778,7 @@ export default {
       let spotifyContext = "Контекст Spotify не передан.";
       if (body.spotifyContext && typeof body.spotifyContext === "object") {
         try {
-          spotifyContext = JSON.stringify(body.spotifyContext).slice(0, 7000);
+          spotifyContext = JSON.stringify({ ...body.spotifyContext, playlists: undefined, memory: undefined }).slice(0, 7000);
         } catch {
           spotifyContext = "Контекст повреждён.";
         }
@@ -799,6 +803,9 @@ export default {
       }
 
       const systemInstruction = `${SYSTEM_BASE}
+
+ПЛЕЙЛИСТЫ (название [id для инструментов], число треков):
+${(body.spotifyContext?.playlists || []).slice(0, 500).map((p) => `${String(p?.name || "").slice(0, 100)} [${p?.id}], ${p?.tracksTotal ?? "?"}`).join("\n")}
 
 КОНТЕКСТ SPOTIFY:
 ${spotifyContext}
@@ -877,10 +884,7 @@ ${memoryContext}`;
         const playlistId = body.playlistId;
         const uris = Array.isArray(body.uris) ? body.uris.filter(Boolean).slice(0, 100) : [];
         if (!playlistId || !uris.length) return json({ error: "playlistId/uris" }, 400);
-        const result = await spotifyFetch(token, `/playlists/${encodeURIComponent(playlistId)}/tracks`, {
-          method: "POST",
-          body: JSON.stringify({ uris })
-        });
+        const result = await playlistWrite(token, playlistId, "POST", { uris });
         if (!result.ok) return json({ error: result.error }, result.status || 502);
         return json({ ok: true, snapshot_id: result.data?.snapshot_id || null });
       }
@@ -889,19 +893,15 @@ ${memoryContext}`;
         const playlistId = body.playlistId;
         const uris = Array.isArray(body.uris) ? body.uris.filter(Boolean).slice(0, 100) : [];
         if (!playlistId || !uris.length) return json({ error: "playlistId/uris" }, 400);
-        const result = await spotifyFetch(token, `/playlists/${encodeURIComponent(playlistId)}/tracks`, {
-          method: "DELETE",
-          body: JSON.stringify({ tracks: uris.map((uri) => ({ uri })) })
-        });
+        const result = await playlistWrite(token, playlistId, "DELETE", { items: uris.map((uri) => ({ uri })) });
         if (!result.ok) return json({ error: result.error }, result.status || 502);
         return json({ ok: true, snapshot_id: result.data?.snapshot_id || null });
       }
 
       if (action === "create_playlist") {
-        const userId = body.userId;
         const name = String(body.name || "").trim().slice(0, 200);
-        if (!userId || !name) return json({ error: "userId/name" }, 400);
-        const result = await spotifyFetch(token, `/users/${encodeURIComponent(userId)}/playlists`, {
+        if (!name) return json({ error: "name" }, 400);
+        const result = await spotifyFetch(token, "/me/playlists", {
           method: "POST",
           body: JSON.stringify({
             name,
@@ -931,20 +931,24 @@ ${memoryContext}`;
         const playlistId = body.playlistId;
         const uris = Array.isArray(body.fullOrderUris) ? body.fullOrderUris.filter(Boolean) : [];
         if (!playlistId || !uris.length) return json({ error: "playlistId/uris" }, 400);
-        // Spotify PUT accepts max 100; first chunk
-        const first = uris.slice(0, 100);
-        const result = await spotifyFetch(token, `/playlists/${encodeURIComponent(playlistId)}/tracks`, {
-          method: "PUT",
-          body: JSON.stringify({ uris: first })
-        });
+        const current = await executeTool("get_playlist_tracks", { playlistId }, token);
+        if (!current.ok) return json({ error: current.error }, current.status || 502);
+        const now = current.data.tracks;
+        if ([...uris, ...now.map((t) => t.uri)].some((u) => u.startsWith("spotify:local:"))) {
+          return json({ error: "В плейлисте есть локальные файлы: замена состава удалила бы их. Отменено." }, 409);
+        }
+        if (!body.allowShrink && uris.length < now.length) {
+          return json({ error: `В новом порядке ${uris.length} из ${now.length} треков. Отменено, чтобы ничего не удалить.` }, 409);
+        }
+        let result = await playlistWrite(token, playlistId, "PUT", { uris: uris.slice(0, 100) });
         if (!result.ok) return json({ error: result.error }, result.status || 502);
-        return json({
-          ok: true,
-          snapshot_id: result.data?.snapshot_id || null,
-          applied: first.length,
-          totalRequested: uris.length,
-          note: uris.length > 100 ? "Применены первые 100 URI. Остальное — отдельными шагами." : null
-        });
+        for (let i = 100; i < uris.length; i += 100) {
+          result = await playlistWrite(token, playlistId, "POST", { uris: uris.slice(i, i + 100) });
+          if (!result.ok) {
+            return json({ error: `Записано только ${i} из ${uris.length}: ${result.error}. Восстанови из снимка.` }, result.status || 502);
+          }
+        }
+        return json({ ok: true, snapshot_id: result.data?.snapshot_id || null, applied: uris.length });
       }
 
       return json({ error: "Неизвестное действие" }, 400);

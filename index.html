@@ -55,19 +55,25 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .mini{border:1px solid var(--line);background:transparent;border-radius:6px;padding:4px 7px;font-size:10px;color:var(--muted)}
 .muted{color:var(--muted);font-size:12px;line-height:1.5}
 
-.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.pl-card{border:1px solid var(--line);border-radius:10px;background:var(--p2);padding:10px;text-align:left}
-.pl-card:hover{border-color:#3a3a3a}.pl-card.active{border-color:#666}
-.pl-card .name{font-size:13px;font-weight:500;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-card .meta{font-size:11px;color:var(--muted)}
 .track-list{list-style:none;display:grid;gap:4px}
 .track-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:8px;background:var(--p2)}
 .track-list .n{color:var(--faint);font-size:11px;text-align:center}
 .track-list .t{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track-list .a{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.active-pl{border:1px solid #2f3a2f;background:linear-gradient(180deg,#121812,var(--panel));border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-.active-pl .label{font-size:10px;color:var(--ok);letter-spacing:.08em;text-transform:uppercase}
-.active-pl .title{font-size:15px;font-weight:600}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.pl-card{border:0;background:transparent;padding:0;text-align:left;min-width:0}
+.cover{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:8px;background:var(--p2);object-fit:cover;color:var(--faint);font-size:32px}
+.pl-card:hover .cover{filter:brightness(1.12)}.pl-card.active .cover{outline:2px solid var(--text);outline-offset:2px}
+.pl-card .name{font-size:13px;font-weight:600;margin:8px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-card .meta{font-size:11px;color:var(--muted)}
+.hero{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;padding-bottom:6px}
+.hero>.cover{width:168px;flex:none;box-shadow:0 14px 40px #000c}
+.hero-info{flex:1;min-width:200px;display:grid;gap:8px}
+.hero h2{font-size:30px;line-height:1.15;overflow-wrap:anywhere}
+.edit{display:grid;gap:8px}.edit[hidden]{display:none}.edit input,.edit textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--p2);padding:8px 10px;font-size:13px}
+.track-list li{grid-template-columns:28px minmax(0,1fr) auto auto;background:transparent;border-bottom:1px solid var(--soft);border-radius:0}
+.track-list li:hover{background:var(--p2)}
+.track-list .d{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .op-trace{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:11px}
 .op-trace h4{font-size:10px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .op-step{font-size:12px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--soft)}.op-step:last-child{border:0}.op-step.ok{color:var(--ok)}.op-step.bad{color:var(--err)}
@@ -212,6 +218,7 @@ const state={
   memory:load(LS.memory,{preferences:{},projects:{},decisions:[],rules:[]}),
   projects:load(LS.projects,{}),
   lastSync:load(LS.sync,null),
+  durations:load("kage.durations.v1",{}),
   view:"playlists"
 };
 
@@ -303,11 +310,18 @@ async function fetchAllPlaylists(){
     total:playlistTotal(p),
     public:!!p.public,
     owner:p.owner?.display_name||p.owner?.id||"",
-    description:p.description||"",
+    description:decodeHtml(p.description||""),
     image:p.images?.[0]?.url||""
   }));
   return state.playlists;
 }
+
+function decodeHtml(s){const t=document.createElement("textarea");t.innerHTML=s;return t.value}
+const fmtTrack=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,"0")}`;
+function fmtTotal(ms){if(ms==null)return "";const m=Math.round(ms/60000);return m<60?`${m} мин`:`${Math.floor(m/60)} ч ${m%60} мин`}
+const sumMs=tr=>tr.reduce((a,t)=>a+(t.duration_ms||0),0);
+function rememberDuration(id,tracks){state.durations[id]=sumMs(tracks);save("kage.durations.v1",state.durations)}
+const coverHtml=p=>p?.image?`<img class="cover" src="${esc(p.image)}" alt="" loading="lazy">`:`<span class="cover">♪</span>`;
 
 async function fetchPlaylistTracks(playlistId, max=10000){
   // Reliable load: try classic /tracks first, then /items (episodes-aware API).
@@ -452,6 +466,7 @@ async function fullSync(){
       const tracks=await fetchPlaylistTracks(playlist.id,10000);
       if(playlist.total>0 && tracks.length===0)throw new Error(`Spotify сообщил ${playlist.total} элементов, но состав пустой.`);
       await persistPlaylistToServer(playlist,tracks);
+      rememberDuration(playlist.id,tracks);
       tracksSynced+=tracks.length;
       playlistsSynced++;
       if(state.selected?.id===playlist.id){
@@ -590,27 +605,11 @@ function showPlaylists(){
   setNav("playlists");
   const root=document.createElement("div");
   root.innerHTML=`<div class="toolbar"><input class="search-input" id="plF" placeholder="Фильтр…"><button class="btn-secondary" type="button" id="plR">Обновить список</button></div>
-    <div id="plAct"></div><div class="pl-grid" id="plG"></div><p class="muted" id="plH"></p>`;
-  ws("Плейлисты","Реальные totals из Spotify · открой плейлист для состава",root);
-  renderActive();renderGrid();
+    <div class="pl-grid" id="plG"></div><p class="muted" id="plH"></p>`;
+  ws("Плейлисты","Открой плейлист, чтобы увидеть треки",root);
+  renderGrid();
   $("plR").onclick=async()=>{try{await fullSync();renderGrid();$("plH").textContent="Обновлено"}catch(e){$("plH").textContent=e.message}};
   $("plF").oninput=()=>renderGrid($("plF").value.trim().toLowerCase());
-}
-function renderActive(){
-  const slot=$("plAct");if(!slot)return;slot.replaceChildren();
-  const pl=state.selected;if(!pl)return;
-  const el=document.createElement("div");el.className="active-pl";
-  el.innerHTML=`<div><div class="label">В работе у Жмыха</div><div class="title">${esc(pl.name)}</div>
-    <div class="muted">${pl.tracks.length} загружено${pl.total!=null?" · Spotify total: "+pl.total:""} · версий: ${(state.projects[pl.id]?.versions||[]).length}</div></div>
-    <div class="toolbar">
-      <button class="btn-secondary" type="button" id="bOpen">Открыть</button>
-      <button class="btn-secondary" type="button" id="bSnap">Снимок</button>
-      <button class="btn-primary" type="button" id="bAsk">Анализ →</button>
-    </div>`;
-  slot.appendChild(el);
-  $("bOpen").onclick=()=>openPlaylist(pl.id,pl.name,pl.total);
-  $("bSnap").onclick=()=>{snapshot(pl,"manual");addSys("Снимок сохранён");renderActive()};
-  $("bAsk").onclick=()=>{$("input").value=`Загрузи актуальный состав плейлиста «${pl.name}» (id ${pl.id}), проанализируй и предложи улучшения начала.`;$("compose").requestSubmit()};
 }
 function renderGrid(filter=""){
   const g=$("plG");if(!g)return;g.replaceChildren();
@@ -619,7 +618,8 @@ function renderGrid(filter=""){
     const b=document.createElement("button");b.type="button";b.className="pl-card"+(state.selected?.id===p.id?" active":"");
     const tot=p.total==null?"?":String(p.total);
     const playlistName=String(p.name??p.title??"Без названия");
-    b.innerHTML=`<div class="name">${esc(playlistName)}</div><div class="meta">${tot} треков · ${esc(p.owner||"")}</div>`;
+    const dur=fmtTotal(state.durations[p.id]);
+    b.innerHTML=`${coverHtml(p)}<div class="name">${esc(playlistName)}</div><div class="meta">${tot} треков${dur?", "+dur:""}</div>`;
     b.onclick=()=>openPlaylist(p.id,playlistName,p.total);
     g.appendChild(b);
   });
@@ -627,6 +627,7 @@ function renderGrid(filter=""){
 }
 
 async function openPlaylist(id,name,totalHint){
+  if(state.view!=="control")setNav("playlists");
   ws(name,"Загрузка состава…","<p class='muted'>Пагинация Spotify…</p>");
   try{
     // Spotify is the source of truth. KV is refreshed only after a successful live read.
@@ -639,6 +640,7 @@ async function openPlaylist(id,name,totalHint){
       catch(storageError){addSys("Spotify загружен, но KV не обновлён: "+storageError.message);}
     }
     state.selected={id,name,total,tracks};
+    rememberDuration(id,tracks);
     // fix list total if was null
     const row=state.playlists.find(p=>p.id===id);if(row){row.total=Math.max(total||0,tracks.length)}
     if(!state.projects[id])state.projects[id]={versions:[],journal:[]};
@@ -648,7 +650,7 @@ async function openPlaylist(id,name,totalHint){
       state.context.playlists=state.playlists.map(p=>({id:p.id,name:p.name,tracksTotal:p.total}));
     }
     persistAll();
-    renderDetail();
+    if(state.view==="control")showControl();else renderDetail();
     addSys(`«${name}»: загружено ${tracks.length} треков (Spotify total ${total}).`);
     if(tracks.length || total===0)addSys(`Playlist Engine: сохранено ${tracks.length} треков.`);
   }catch(e){
@@ -669,62 +671,87 @@ function snapshot(pl,reason){
   pushHistoryVersion(pl.id,version,{type:"snapshot",reason});
 }
 
+function renderPlaylistView(root){
+  const pl=state.selected;
+  const meta=state.playlists.find(p=>p.id===pl.id)||{};
+  root.innerHTML=`<div class="hero">${coverHtml(meta)}<div class="hero-info">
+      <h2>${esc(pl.name)}</h2>
+      <p class="muted">${esc(meta.description||"Описания пока нет")}</p>
+      <p class="muted">${pl.tracks.length} треков, ${fmtTotal(sumMs(pl.tracks))}</p>
+      <div class="toolbar">
+        <button class="btn-primary" type="button" id="askA">Разобрать с Жмыхом</button>
+        <button class="btn-secondary" type="button" id="askW">Найти слабые места</button>
+        <button class="btn-secondary" type="button" id="ed">Изменить описание</button>
+        <button class="btn-secondary" type="button" id="snap">Снимок</button>
+        <button class="btn-secondary" type="button" id="back">Все плейлисты</button>
+      </div></div></div>
+    <div class="edit" id="edit" hidden>
+      <input id="en" maxlength="200" value="${esc(pl.name)}" aria-label="Название">
+      <textarea id="edsc" maxlength="300" rows="3" aria-label="Описание">${esc(meta.description||"")}</textarea>
+      <div><button class="btn-primary" type="button" id="es">Сохранить в Spotify</button></div>
+    </div>
+    <input class="search-input" id="tf" placeholder="Найти трек или артиста" style="flex:none">
+    <ol class="track-list" id="ol"></ol>`;
+  const q=s=>root.querySelector(s);
+  const draw=(f="")=>{
+    const ql=f.toLowerCase();
+    q("#ol").innerHTML=pl.tracks.filter(t=>`${t.name} ${t.artists}`.toLowerCase().includes(ql)).map(t=>
+      `<li><span class="n">${t.position}</span><div style="min-width:0"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists)}</div></div><span class="d">${fmtTrack(t.duration_ms)}</span>${t.url?`<a class="mini" href="${esc(t.url)}" target="_blank" rel="noopener">открыть</a>`:"<span></span>"}</li>`).join("");
+  };
+  draw();q("#tf").oninput=e=>draw(e.target.value.trim());
+  const ask=text=>{if($("sendBtn").disabled)return;$("input").value=text;$("compose").requestSubmit();$("app").classList.remove("show-work")};
+  q("#askA").onclick=()=>ask(`Разбери плейлист «${pl.name}» и предложи 5 конкретных улучшений.`);
+  q("#askW").onclick=()=>ask(`Найди в плейлисте «${pl.name}» повторы и слабые места с позициями.`);
+  q("#snap").onclick=()=>{snapshot(pl,"manual");addSys("Снимок сохранён")};
+  q("#back").onclick=showPlaylists;
+  q("#ed").onclick=()=>{q("#edit").hidden=!q("#edit").hidden};
+  q("#es").onclick=async()=>{
+    const name=q("#en").value.trim(),description=q("#edsc").value.trim();
+    if(!name)return;
+    try{
+      const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:state.token,action:"rename_playlist",playlistId:pl.id,name,description:description||undefined})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error||res.status);
+      pl.name=name;const row=state.playlists.find(p=>p.id===pl.id);
+      if(row){row.name=name;if(description)row.description=description}
+      addSys("Сохранено в Spotify");
+      if(state.view==="control")showControl();else renderDetail();
+    }catch(e){addSys("Не сохранилось: "+e.message)}
+  };
+}
 function renderDetail(){
   const pl=state.selected;if(!pl)return showPlaylists();
-  const root=document.createElement("div");
-  root.innerHTML=`<div class="active-pl"><div><div class="label">Состав загружен</div><div class="title">${esc(pl.name)}</div>
-    <div class="muted">${pl.tracks.length} треков · id ${esc(pl.id)}</div></div>
-    <div class="toolbar">
-      <button class="btn-secondary" type="button" id="back">← Список</button>
-      <button class="btn-secondary" type="button" id="snap">Снимок</button>
-      <button class="btn-secondary" type="button" id="askW">Слабые места</button>
-      <button class="btn-primary" type="button" id="askA">Анализ →</button>
-    </div></div>
-    <div class="toolbar"><input class="search-input" id="tf" placeholder="Фильтр…"><span class="muted" id="tc"></span></div>
-    <div class="card"><div class="card-head"><h3>Треки</h3><span>порядок Spotify</span></div><div class="card-body"><ol class="track-list" id="ol"></ol></div></div>`;
-  ws(pl.name,"Playlist Control",root);
-  const draw=(q="")=>{
-    const ql=String(q??"").toLowerCase();
-    const list=pl.tracks.filter(t=>!ql||`${t.name??""} ${t.artists??""}`.toLowerCase().includes(ql));
-    $("tc").textContent=list.length+" / "+pl.tracks.length;
-    const ol=$("ol");ol.replaceChildren();
-    list.forEach(t=>{
-      const li=document.createElement("li");
-      li.innerHTML=`<span class="n">${t.position||pl.tracks.indexOf(t)+1}</span><div style="min-width:0"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artists)}</div></div>
-        ${t.url?`<a class="mini" href="${esc(t.url)}" target="_blank" rel="noopener">open</a>`:""}`;
-      ol.appendChild(li);
-    });
-  };
-  draw();$("tf").oninput=e=>draw(e.target.value.trim());
-  $("back").onclick=showPlaylists;
-  $("snap").onclick=()=>{snapshot(pl,"manual");addSys("Снимок");};
-  $("askA").onclick=()=>{$("input").value=`Используй get_playlist_tracks для id ${pl.id} («${pl.name}»), сделай анализ и 5 конкретных улучшений.`;$("compose").requestSubmit()};
-  $("askW").onclick=()=>{$("input").value=`По плейлисту id ${pl.id} найди повторы и слабые места с позициями.`;$("compose").requestSubmit()};
+  const root=document.createElement("div");root.style.display="grid";root.style.gap="14px";
+  renderPlaylistView(root);
+  ws(pl.name,"Треки в порядке Spotify",root);
 }
 
 function showControl(){
   setNav("control");
   const ids=Object.keys(state.projects);
-  if(!ids.length){ws("Управление / версии","История","<p class='muted'>Открой плейлист — появится первая версия.</p>");return}
-  let html="";
+    let html="";
   ids.forEach(id=>{
     const pr=state.projects[id];const last=pr.versions?.at(-1);
     html+=`<div class="card" style="margin-bottom:10px"><div class="card-head"><h3>${esc(last?.name||id)}</h3><span>${pr.versions.length} версий</span></div><div class="card-body">`;
     [...(pr.versions||[])].reverse().slice(0,10).forEach(v=>{
-      html+=`<div class="ver-item">${fmt(Date.parse(v.at)||v.at)} · ${esc(v.reason)} · ${v.total} URI
+      html+=`<div class="ver-item">${fmt(Date.parse(v.at)||v.at)} · ${esc(v.reason)} · ${v.total} треков
         <button class="mini" data-res="${id}|${v.id}">Восстановить в Spotify</button></div>`;
     });
     html+=`</div></div>`;
   });
-  ws("Управление / версии","Снимки + restore через approval/apply",html);
+  const root=document.createElement("div");root.style.display="grid";root.style.gap="14px";
+  if(state.selected)renderPlaylistView(root);
+  else root.innerHTML="<p class='muted'>Открой плейлист во вкладке «Плейлисты», и он появится здесь.</p>";
+  const hist=document.createElement("div");hist.innerHTML=html;root.appendChild(hist);
+  ws("Управление / версии",state.selected?"Текущий плейлист и его версии":"Версии плейлистов",root);
   document.querySelectorAll("[data-res]").forEach(btn=>{
     btn.onclick=async()=>{
       const [pid,vid]=btn.dataset.res.split("|");
       const ver=state.projects[pid]?.versions?.find(v=>v.id===vid);
-      if(!ver||!confirm("Заменить порядок в Spotify первыми URI версии?"))return;
+      if(!ver||!confirm(`Заменить весь состав в Spotify версией из ${ver.uris.length} треков? Всё, чего в ней нет, удалится.`))return;
       try{
         const token=state.token||sessionStorage.getItem("spotify_access_token");
-        const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:token,action:"replace_order",playlistId:pid,fullOrderUris:ver.uris||[]})});
+        const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:token,action:"replace_order",playlistId:pid,fullOrderUris:ver.uris||[],allowShrink:true})});
         const data=await res.json().catch(()=>({}));
         if(!res.ok)throw new Error(data.error||res.status);
         state.memory.decisions.push({at:now(),status:"approved",summary:"restore "+(ver.name||pid)});
@@ -884,7 +911,7 @@ function showOpResult(reply,trace,approvals){
     const n=(ap.uris?.length||0)+(ap.fullOrderUris?.length||0);
     card.innerHTML=`<div class="card-head"><h3>Подтверждение Spotify</h3><span>не применено</span></div>
       <div class="card-body"><p><strong>${esc(ap.action)}</strong>${ap.playlistName?" · "+esc(ap.playlistName):""}</p>
-      <p class="muted">${esc(ap.reason||"")}</p><p class="muted">URI: ${n}</p>
+      <p class="muted">${esc(ap.reason||"")}</p>${ap.newName?`<p class="muted">Название: ${esc(ap.newName)}</p>`:""}${ap.description?`<p class="muted">Описание: ${esc(ap.description)}</p>`:""}<p class="muted">Треков в изменении: ${n}</p>
       <div class="approval-actions"><button class="btn-primary" data-ok="1">Подтвердить</button><button class="btn-secondary" data-no="1">Отклонить</button></div></div>`;
     body.prepend(card);
     card.querySelector("[data-ok]").onclick=()=>applyAp(ap,card);
@@ -904,6 +931,7 @@ async function applyAp(ap,card){
   const token=state.token||sessionStorage.getItem("spotify_access_token")||"";
   const btn=card.querySelector("[data-ok]");if(btn)btn.disabled=true;
   try{
+    if(ap.playlistId&&state.selected?.id===ap.playlistId)snapshot(state.selected,"before_apply");
     const res=await fetch("/api/spotify/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({spotifyToken:token,action:ap.action,playlistId:ap.playlistId,uris:ap.uris||[],fullOrderUris:ap.fullOrderUris||[],name:ap.newName,description:ap.description,userId:state.profile?.id})});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||res.status);
@@ -913,7 +941,9 @@ async function applyAp(ap,card){
     persistAll();pushMemoryRemote();
     addSys("Применено в Spotify"+(data.note?": "+data.note:""));
     if(ap.playlistId&&state.selected?.id===ap.playlistId){
-      await openPlaylist(ap.playlistId,state.selected.name,state.selected.total);
+      await fetchAllPlaylists();
+      const fresh=state.playlists.find(p=>p.id===ap.playlistId);
+      await openPlaylist(ap.playlistId,ap.newName||fresh?.name||state.selected.name);
       snapshot(state.selected,"after_apply");
     }
   }catch(e){if(btn)btn.disabled=false;addSys("Apply: "+e.message)}

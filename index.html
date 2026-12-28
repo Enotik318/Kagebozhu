@@ -203,6 +203,7 @@ const state={
   profile:null,token:null,
   playlists:[], // {id,name,total,owner,description,public}
   selected:null, // full {id,name,total,tracks:[]}
+  storedPlaylistRef:null,
   context:null,
   dialogs:load(LS.dialogs,[]),
   activeDialogId:null,
@@ -298,17 +299,22 @@ async function fetchAllPlaylists(){
   return state.playlists;
 }
 
-async function fetchPlaylistTracks(playlistId, max=500){
-  // fields filter can fail on some accounts — try rich, then plain
+async function fetchPlaylistTracks(playlistId, max=10000){
+  // Working production path from index-58: /playlists/{id}/items
   let items;
   try{
-    items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100&fields=items(track(id,name,uri,duration_ms,artists(name),album(name),external_urls,is_local)),next`, max);
-  }catch{
-    items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`, max);
+    items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/items?limit=50`, max);
+  }catch(e1){
+    try{
+      items=await spotifyPages(`/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`, max);
+    }catch(e2){
+      throw new Error((e1&&e1.message)||(e2&&e2.message)||"Не удалось загрузить треки");
+    }
   }
   return items.map((x,i)=>{
-    const t=x.track;
+    const t=x.item||x.track||null;
     if(!t||t.is_local)return null;
+    if(t.type && t.type!=="track")return null;
     return{
       position:i+1,
       id:t.id||"",
@@ -320,6 +326,52 @@ async function fetchPlaylistTracks(playlistId, max=500){
       duration_ms:t.duration_ms||0
     };
   }).filter(Boolean);
+}
+
+function getPlaylistWorkspaceId(){
+  let id=localStorage.getItem("kagebozhu_playlist_workspace");
+  if(!id){
+    id=uid();
+    localStorage.setItem("kagebozhu_playlist_workspace",id);
+  }
+  return id;
+}
+
+/** Save full playlist to Worker KV so Zhmykh Playlist Engine can read it */
+async function persistPlaylistToServer(playlist, tracks){
+  const workspaceId=getPlaylistWorkspaceId();
+  const playlistId=String(playlist.id||"");
+  const chunkSize=100;
+  const chunkCount=Math.ceil(tracks.length/chunkSize)||0;
+  if(!chunkCount) throw new Error("В плейлисте нет доступных треков.");
+  for(let i=0;i<chunkCount;i++){
+    const slice=tracks.slice(i*chunkSize,(i+1)*chunkSize).map(t=>({
+      name:t.name, artists:t.artists, album:t.album||"", uri:t.uri||"", url:t.url||"", duration_ms:t.duration_ms||0, id:t.id||""
+    }));
+    const response=await fetch("/api/playlist/chunk",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({workspaceId,playlistId,chunkIndex:i,tracks:slice})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||("Не удалось сохранить блок "+(i+1)));
+  }
+  const commit=await fetch("/api/playlist/commit",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      workspaceId, playlistId,
+      name:playlist.name||"Без названия",
+      description:playlist.description||"",
+      url:"",
+      total:tracks.length,
+      chunkCount
+    })
+  });
+  const data=await commit.json().catch(()=>({}));
+  if(!commit.ok) throw new Error(data.error||"Не удалось завершить сохранение плейлиста.");
+  state.storedPlaylistRef={workspaceId,playlistId};
+  return data;
 }
 
 async function fullSync(){
@@ -507,16 +559,23 @@ async function openPlaylist(id,name,totalHint){
     const total=typeof totalHint==="number"?totalHint:tracks.length;
     state.selected={id,name,total,tracks};
     // fix list total if was null
-    const row=state.playlists.find(p=>p.id===id);if(row){row.total=total;if(tracks.length>row.total)row.total=tracks.length}
+    const row=state.playlists.find(p=>p.id===id);if(row){row.total=Math.max(total||0,tracks.length)}
     if(!state.projects[id])state.projects[id]={versions:[],journal:[]};
     if(!state.projects[id].versions.length)snapshot(state.selected,"first_connect");
     if(state.context){
-      state.context.selectedPlaylist={id,name,total,tracks:tracks.slice(0,100).map(t=>({name:t.name,artists:t.artists,uri:t.uri,id:t.id,album:t.album}))};
+      state.context.selectedPlaylist={id,name,total:tracks.length,tracks:tracks.slice(0,120).map(t=>({name:t.name,artists:t.artists,uri:t.uri,id:t.id,album:t.album}))};
       state.context.playlists=state.playlists.map(p=>({id:p.id,name:p.name,tracksTotal:p.total}));
     }
     persistAll();
     renderDetail();
-    addSys(`«${name}»: загружено ${tracks.length} треков (total ${total}).`);
+    addSys(`«${name}»: загружено ${tracks.length} треков (Spotify total ${total}).`);
+    // Push to Playlist Engine KV so Zhmykh can read full list server-side
+    try{
+      await persistPlaylistToServer({id,name,description:row?.description||""}, tracks);
+      addSys("Playlist Engine: плейлист сохранён на сервере для Жмыха.");
+    }catch(storageError){
+      addSys("Локально треки есть. KV: "+storageError.message);
+    }
   }catch(e){
     ws(name,"Ошибка",`<div class="card"><div class="card-body"><p>${esc(e.message)}</p><button class="btn-secondary" id="bk">Назад</button></div></div>`);
     $("bk").onclick=showPlaylists;
@@ -665,7 +724,7 @@ async function sendToZhmykh(text){
     }
     const hist=(activeDlg().messages||[]).filter(m=>m.role==="user"||m.role==="model").slice(-8).map(m=>({role:m.role,text:m.text}));
     const token=state.token||sessionStorage.getItem("spotify_access_token")||"";
-    const res=await fetch("/api/zhmykh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:hist,spotifyContext:state.context,spotifyToken:token,memory:state.memory})});
+    const res=await fetch("/api/zhmykh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:hist,spotifyContext:state.context,spotifyToken:token,memory:state.memory,playlistRef:state.storedPlaylistRef||null})});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||res.status);
     const reply=String(data.reply||"").trim();if(!reply)throw new Error("Пустой ответ");

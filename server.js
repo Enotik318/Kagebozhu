@@ -337,31 +337,27 @@ async function executeTool(name, args, token) {
     }
     case "get_playlist_tracks": {
       if (!a.playlistId) return { ok: false, error: "playlistId обязателен" };
-      const limit = Math.min(300, Math.max(1, Number(a.limit) || 150));
-      const result = await spotifyCollect(
+      const limit = Math.min(500, Math.max(1, Number(a.limit) || 200));
+      // Spotify Web API: playlist contents are under /items (not only /tracks)
+      let result = await spotifyCollect(
         token,
-        `/playlists/${encodeURIComponent(a.playlistId)}/tracks?limit=100&fields=items(track(id,name,uri,duration_ms,artists(name),album(name),external_urls)),next`,
+        `/playlists/${encodeURIComponent(a.playlistId)}/items?limit=50`,
         limit
       );
       if (!result.ok) {
-        // fallback without fields filter
-        const fallback = await spotifyCollect(
+        result = await spotifyCollect(
           token,
           `/playlists/${encodeURIComponent(a.playlistId)}/tracks?limit=100`,
           limit
         );
-        if (!fallback.ok) return fallback;
-        const tracks = fallback.data
-          .map((x, i) => {
-            const m = mapTrack(x.track);
-            return m ? { position: i + 1, ...m } : null;
-          })
-          .filter(Boolean);
-        return { ok: true, data: { playlistId: a.playlistId, count: tracks.length, tracks } };
+        if (!result.ok) return result;
       }
       const tracks = result.data
         .map((x, i) => {
-          const m = mapTrack(x.track);
+          const raw = x.item || x.track || x;
+          if (!raw || raw.type === "episode" || raw.is_local) return null;
+          if (raw.type && raw.type !== "track") return null;
+          const m = mapTrack(raw);
           return m ? { position: i + 1, ...m } : null;
         })
         .filter(Boolean);
@@ -568,7 +564,7 @@ export default {
       return json({
         status: "online",
         project: "Kagebozhu",
-        version: "0.8.0-playlist-control",
+        version: "0.8.1-items-fix",
         aiModel: env.GEMINI_MODEL || "gemini-2.0-flash",
         aiConfigured: Boolean(env.GEMINI_API_KEY),
         playlistStorageConfigured: Boolean(env.PLAYLISTS),
